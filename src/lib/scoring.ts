@@ -20,6 +20,19 @@ export function clampScore(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
+export function shouldShowBeebopaloolaFixCta(
+  seoScore: number | null | undefined,
+  geoScore: number | null | undefined
+): boolean {
+  if (typeof seoScore !== "number" || typeof geoScore !== "number") {
+    return false;
+  }
+  if (!Number.isFinite(seoScore) || !Number.isFinite(geoScore)) {
+    return false;
+  }
+  return seoScore < 90 || geoScore < 90;
+}
+
 export function calculateOverallScore(
   grades: Omit<FiveToolGrades, "overall">
 ): number {

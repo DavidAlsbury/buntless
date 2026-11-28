@@ -11,6 +11,7 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
+import { BeebopaloolaFixCallout } from "@/components/BeebopaloolaFixCallout";
 import { BleachersSection } from "@/components/BleachersSection";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareCardButton } from "@/components/ShareCardButton";
@@ -390,6 +391,13 @@ export default async function CardDossierPage({
             )}
           </div>
         </div>
+
+        <BeebopaloolaFixCallout
+          seoScore={card.telemetry.seoScore}
+          geoScore={card.telemetry.geoScore}
+          variant="dossier"
+          className="mt-4"
+        />
 
         <div className="mt-4 grid gap-2.5 md:grid-cols-2">
           {card.seoGeoChecks.map((check) => (

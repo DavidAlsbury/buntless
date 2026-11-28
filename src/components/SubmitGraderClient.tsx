@@ -11,6 +11,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { BeebopaloolaFixCallout } from "./BeebopaloolaFixCallout";
 import { TradingCard3D } from "./TradingCard3D";
 import { LEAGUE_DIVISIONS, REGIONAL_CONFERENCES } from "@/lib/cards";
 import { estimateRookieCard } from "@/lib/scoring";
@@ -695,6 +696,14 @@ export function SubmitGraderClient() {
         </div>
 
         <TradingCard3D card={previewCard} showDossierLink={false} />
+
+        {scanResult && (
+          <BeebopaloolaFixCallout
+            seoScore={scanResult.seoScore}
+            geoScore={scanResult.geoScore}
+            variant="submit"
+          />
+        )}
       </div>
     </div>
   );

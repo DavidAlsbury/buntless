@@ -7,6 +7,7 @@ export const DERBY_TARGET_ISO = "2026-12-18T18:00:00Z";
 export const CONTACT_EMAIL = "frontoffice@buntless.com";
 export const SPONSOR_BOOKING_URL =
   "https://calendar.app.google/xg5xigjLiMGcQn2X9";
+export const BEEBOPALOOLA_PRICING_URL = "https://beebopaloola.com/pricing";
 
 export function getSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
