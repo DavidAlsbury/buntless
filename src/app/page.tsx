@@ -13,7 +13,7 @@ import { canonicalUrl, DERBY_NAME, SEASON_LABEL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Buntless — Verified Startup & Builder Ranking League",
   description:
-    "Flip verified 5-Tool startup trading cards across the 5-tier Farm System, inspect live 30-check SEO & GEO Box Scores, enter Derby #1, and scout Moneyball builders.",
+    "Flip 5-Tool startup trading cards across the 5-tier Farm System, inspect 30-check SEO & GEO Box Scores, enter Derby #1, and scout builders.",
   alternates: {
     canonical: canonicalUrl("/"),
   },
