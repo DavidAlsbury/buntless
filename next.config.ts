@@ -14,6 +14,10 @@ const CONTENT_SECURITY_POLICY = [
   "upgrade-insecure-requests",
 ].join("; ");
 
+const CANONICAL_ORIGIN = (
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://buntless.vercel.app"
+).replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   trailingSlash: false,
   poweredByHeader: false,
@@ -22,6 +26,10 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          {
+            key: "Access-Control-Allow-Origin",
+            value: CANONICAL_ORIGIN,
+          },
           {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
