@@ -3,15 +3,17 @@ import Link from "next/link";
 import { ArrowRight, Flame, ShieldCheck, Trophy, Users, Wrench } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { LeagueLeadersTable } from "@/components/LeagueLeadersTable";
+import { OutfieldWallStrip } from "@/components/OutfieldWallStrip";
 import { TradingCard3D } from "@/components/TradingCard3D";
-import { SERIES_1_CARDS } from "@/lib/cards";
+import { FARM_TIERS, SERIES_1_CARDS } from "@/lib/cards";
 import { buildHomeGraph } from "@/lib/schema";
+import { getFarmTierVisual } from "@/lib/scoring";
 import { canonicalUrl, DERBY_NAME, SEASON_LABEL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Buntless — Verified Startup & Builder Ranking League",
   description:
-    "Flip verified 5-Tool startup trading cards, inspect live 30-check SEO & GEO Box Scores, enter Derby #1: The 48-Hour Slugfest, and scout Moneyball builders.",
+    "Flip verified 5-Tool startup trading cards across the 5-tier Farm System, inspect live 30-check SEO & GEO Box Scores, enter Derby #1, and scout Moneyball builders.",
   alternates: {
     canonical: canonicalUrl("/"),
   },
@@ -38,7 +40,7 @@ export default function HomePage() {
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#C9A24B] bg-[#FAF6EE] px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#1F4E3D]">
               <span>{SEASON_LABEL}</span>
               <span className="text-[#C63D2F]">&bull;</span>
-              <span>Built by Yellow Brick Foundry</span>
+              <span>South Conference &middot; McKinney, TX</span>
             </div>
 
             <h1 className="mt-4 font-serif text-4xl font-black leading-[1.06] tracking-tight text-[#1C2421] sm:text-5xl lg:text-6xl">
@@ -47,10 +49,10 @@ export default function HomePage() {
 
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4E5B55] sm:text-lg">
               No hype launches or fabricated startups. Buntless prints flippable
-              0–100 <strong>5-Tool Collector Cards</strong> backed by live
-              30-check SEO &amp; GEO scans, disclosed Locker Bags, verified
-              burn telemetry, and an honest AI Evaluator Bear Case on every
-              card.
+              0–100 <strong>5-Tool Collector Cards</strong> ranked across our
+              5-tier Farm System — backed by live 30-check SEO &amp; GEO scans,
+              disclosed Locker Bags, verified burn telemetry, and an honest AI
+              Evaluator Bear Case on every card.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -83,7 +85,7 @@ export default function HomePage() {
               <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#E2C374]">
                 Series 1 Box Score
               </span>
-              <span className="rounded bg-[#163A2D] px-2 py-0.5 font-mono text-[11px] font-bold text-[#FAF6EE] border border-[#C9A24B]/40">
+              <span className="rounded border border-[#C9A24B]/40 bg-[#163A2D] px-2 py-0.5 font-mono text-[11px] font-bold text-[#FAF6EE]">
                 100% REAL BUILDS
               </span>
             </div>
@@ -124,15 +126,15 @@ export default function HomePage() {
             </div>
 
             <p className="mt-4 text-xs leading-relaxed text-[#FAF6EE]/85">
-              Every card below is live-verified and clickable. Flip any card to
-              inspect its 0–100 5-Tool grades, Locker Bag stack, and unfiltered
-              AI Evaluator Bear Case.
+              Every Series 1 card ships from the South Conference (McKinney, TX)
+              with automatic Farm System tiers: Double-A Silver Foil for live
+              90+ web launches and Single-A Classic Green for native macOS builds.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Interactive Flippable 3D Trading Cards Row */}
+      {/* 5-Tier Farm System Legend + Interactive Flippable 3D Trading Cards Row */}
       <section aria-labelledby="series-1-heading" className="space-y-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -147,8 +149,33 @@ export default function HomePage() {
             </h2>
           </div>
           <p className="font-mono text-xs text-[#4E5B55]">
-            Front: Gold Grade Seal &middot; Back: 5-Tool Box Score &amp; Bear Case
+            5-Tier Farm System &middot; 6 Divisions &middot; 5 Regional Conferences
           </p>
+        </div>
+
+        {/* 5-Tier Farm System Visual Finish Key */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          {FARM_TIERS.map((tier) => {
+            const v = getFarmTierVisual(tier);
+            return (
+              <div
+                key={tier}
+                className="rounded-xl border border-[#DED4C0] bg-[#FFFFFF] p-3"
+              >
+                <span
+                  className={`inline-block rounded px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider ${v.badgeClass}`}
+                >
+                  {v.tier}
+                </span>
+                <p className="mt-1.5 font-mono text-[11px] font-bold text-[#1C2421]">
+                  {v.finishLabel}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-[#6C7872]">
+                  {v.promotionNote}
+                </p>
+              </div>
+            );
+          })}
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
@@ -158,6 +185,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Painted Outfield Wall Sponsor Strip */}
+      <OutfieldWallStrip />
+
       <div className="stitch-divider" />
 
       {/* Filterable & Sortable League Leaders Table */}
@@ -165,7 +195,7 @@ export default function HomePage() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#1F4E3D]">
-              Pennant Race Standings &middot; Sort by Any Tool
+              Pennant Race Standings &middot; Filter by Farm Tier, Division &amp; Conference
             </p>
             <h2
               id="league-leaders-heading"
@@ -196,14 +226,14 @@ export default function HomePage() {
         >
           <Trophy className="h-7 w-7 text-[#C63D2F]" />
           <h2 className="mt-3 font-serif text-xl font-black text-[#1C2421] group-hover:text-[#1F4E3D]">
-            The Slugfest Arena
+            The Slugfest &amp; Pick Em
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#4E5B55]">
-            48-hour live production build sprints on the Pitch Clock. Zero slide
-            decks — only live URLs, transparent burn, and permanent Rookie Cards.
+            48-hour live production build sprints on the Pitch Clock plus our
+            free play-money Called Your Shot Pick Em bracket.
           </p>
           <span className="mt-4 inline-flex font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
-            View Derby #1 Rules &rarr;
+            Enter Derby #1 Arena &rarr;
           </span>
         </Link>
 
@@ -234,8 +264,8 @@ export default function HomePage() {
             The Front Office
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#4E5B55]">
-            Moneyball VC &amp; talent-hunter discovery index. Filter for Two-Way
-            Builders, Solo Founders, Under $500 Burn, and 90+ Overall proof.
+            Moneyball VC &amp; talent-hunter discovery index. Filter by Farm
+            Tier, Division, Conference, Solo Founders, and Under $500 Burn.
           </p>
           <span className="mt-4 inline-flex font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
             Launch Scout Filters &rarr;

@@ -1,5 +1,6 @@
 import { inferToolCategory } from "./cards";
 import type {
+  FarmTier,
   FiveToolGrades,
   FrontOfficeFilters,
   LiveScanResult,
@@ -7,6 +8,7 @@ import type {
   RookieDraftInput,
   RookiePreview,
   SortMetric,
+  StageMilestone,
   TradingCard,
 } from "./types";
 
@@ -27,6 +29,99 @@ export function calculateOverallScore(
   return clampScore(sum / 5);
 }
 
+/**
+ * Automatic 5-tier Farm System calculation combining 0-100 Overall Grade
+ * with verified commercial/distribution milestones so pre-revenue builds
+ * earn honest Farm rankings rather than inflated hype labels.
+ */
+export function calculateFarmTier(
+  overall: number,
+  stageMilestone: StageMilestone = "production_launch"
+): FarmTier {
+  const score = clampScore(overall);
+  if (score >= 95 && stageMilestone === "scaled_revenue") {
+    return "The Bigs";
+  }
+  if (
+    score >= 92 &&
+    (stageMilestone === "paid_revenue" || stageMilestone === "scaled_revenue")
+  ) {
+    return "Triple-A";
+  }
+  if (
+    (score >= 90 && stageMilestone === "production_launch") ||
+    (score >= 85 &&
+      (stageMilestone === "paid_revenue" || stageMilestone === "scaled_revenue"))
+  ) {
+    return "Double-A";
+  }
+  if (score >= 80 && stageMilestone !== "prototype") {
+    return "Single-A";
+  }
+  return "Rookie Ball";
+}
+
+export interface FarmTierVisual {
+  tier: FarmTier;
+  shortCode: string;
+  finishLabel: string;
+  outerBorderClass: string;
+  badgeClass: string;
+  promotionNote: string;
+}
+
+export function getFarmTierVisual(tier: FarmTier): FarmTierVisual {
+  switch (tier) {
+    case "The Bigs":
+      return {
+        tier,
+        shortCode: "BIGS",
+        finishLabel: "Diamond Holo",
+        outerBorderClass: "farm-border-the-bigs",
+        badgeClass: "farm-badge-the-bigs text-[#1C2421]",
+        promotionNote: "95+ Overall with verified scaled revenue",
+      };
+    case "Triple-A":
+      return {
+        tier,
+        shortCode: "AAA",
+        finishLabel: "Brushed Gold Foil",
+        outerBorderClass: "farm-border-triple-a",
+        badgeClass: "gold-foil-seal text-[#1C2421]",
+        promotionNote: "92+ Overall with verified paid conversions",
+      };
+    case "Double-A":
+      return {
+        tier,
+        shortCode: "AA",
+        finishLabel: "Silver Foil",
+        outerBorderClass: "farm-border-double-a",
+        badgeClass: "farm-badge-double-a text-[#1C2421]",
+        promotionNote: "90+ Overall live production launch",
+      };
+    case "Single-A":
+      return {
+        tier,
+        shortCode: "A",
+        finishLabel: "Classic Green",
+        outerBorderClass: "farm-border-single-a",
+        badgeClass: "bg-[#1F4E3D] text-[#FAF6EE]",
+        promotionNote: "80+ Overall verified shipping build",
+      };
+    case "Rookie Ball":
+    default:
+      return {
+        tier: "Rookie Ball",
+        shortCode: "RK",
+        finishLabel: "Cream Cardstock",
+        outerBorderClass: "farm-border-rookie",
+        badgeClass:
+          "bg-[#FAF6EE] text-[#1C2421] border border-[#C9BCA3]",
+        promotionNote: "New entry or prototype awaiting full verification",
+      };
+  }
+}
+
 export function getGradeTier(overall: number): {
   label: string;
   badge: string;
@@ -39,7 +134,11 @@ export function getGradeTier(overall: number): {
     return { label: "First-Team League", badge: "90+ CLUB", isGoldFoil: true };
   }
   if (overall >= 85) {
-    return { label: "Pennant Contender", badge: "VERIFIED 85+", isGoldFoil: false };
+    return {
+      label: "Pennant Contender",
+      badge: "VERIFIED 85+",
+      isGoldFoil: false,
+    };
   }
   if (overall >= 75) {
     return { label: "Opening Day Starter", badge: "STARTER", isGoldFoil: false };
@@ -132,7 +231,8 @@ export function computeLockerRoomStats(cards: TradingCard[]): LockerToolStat[] {
   return stats.sort((a, b) => {
     if (b.avgOverall !== a.avgOverall) return b.avgOverall - a.avgOverall;
     if (b.cardCount !== a.cardCount) return b.cardCount - a.cardCount;
-    if (b.avgEfficiency !== a.avgEfficiency) return b.avgEfficiency - a.avgEfficiency;
+    if (b.avgEfficiency !== a.avgEfficiency)
+      return b.avgEfficiency - a.avgEfficiency;
     return a.tool.localeCompare(b.tool);
   });
 }
@@ -154,6 +254,18 @@ export function filterFrontOfficeCards(
     ) {
       return false;
     }
+    if (filters.farmTier !== "All" && card.farmTier !== filters.farmTier) {
+      return false;
+    }
+    if (filters.division !== "All" && card.division !== filters.division) {
+      return false;
+    }
+    if (
+      filters.conference !== "All" &&
+      card.conference !== filters.conference
+    ) {
+      return false;
+    }
     if (q) {
       const haystack = [
         card.name,
@@ -161,6 +273,10 @@ export function filterFrontOfficeCards(
         card.builder,
         card.studio,
         card.category,
+        card.division,
+        card.conference,
+        card.hometown,
+        card.farmTier,
         card.archetype,
         ...card.lockerBag,
       ]
@@ -181,12 +297,10 @@ export function estimateRookieCard(
   const burnUsd = Math.max(0, Math.round(input.burnUsd || 0));
   const stackCount = input.stackTools.filter((t) => t.trim().length > 0).length;
 
-  // Reach comes directly from live 30-check Beebopaloola SEO + GEO scan when present
   const reach = scan?.ok
     ? clampScore((scan.seoScore + scan.geoScore) / 2)
     : 72;
 
-  // Efficiency rewards low burn, small team, and crisp ship speed
   let efficiency = 98;
   if (burnUsd > 5000) efficiency -= 24;
   else if (burnUsd > 1000) efficiency -= 15;
@@ -201,21 +315,20 @@ export function estimateRookieCard(
   if (hoursLogged > 400) efficiency -= 6;
   efficiency = clampScore(efficiency);
 
-  // Ship rewards live verified URL, modern coherent stack, and passing checks
   const passRatio =
     scan && scan.totalChecks > 0 ? scan.passCount / scan.totalChecks : 0.72;
   const ship = clampScore(
     74 + passRatio * 18 + Math.min(stackCount, 5) * 1.4
   );
 
-  // Stage combines technical security/trust readiness from live scan
   const stage = scan?.ok
     ? clampScore(68 + scan.seoScore * 0.24 + (scan.failCount === 0 ? 5 : 0))
     : 74;
 
-  // Market Fit starts conservative until live revenue/usage is verified by the League
   const marketFit = clampScore(
-    76 + (input.tagline && input.tagline.trim().length >= 20 ? 5 : 0) + (scan?.ok && scan.geoScore >= 85 ? 5 : 0)
+    76 +
+      (input.tagline && input.tagline.trim().length >= 20 ? 5 : 0) +
+      (scan?.ok && scan.geoScore >= 85 ? 5 : 0)
   );
 
   const overall = calculateOverallScore({
@@ -226,6 +339,10 @@ export function estimateRookieCard(
     efficiency,
   });
 
+  const farmTier = calculateFarmTier(
+    overall,
+    scan?.ok ? "verified_build" : "prototype"
+  );
   const tier = getGradeTier(overall);
   const archetype =
     teamSize === 1
@@ -283,6 +400,7 @@ export function estimateRookieCard(
       efficiency,
       overall,
     },
+    farmTier,
     tierLabel: tier.label,
     archetype,
     strengths,

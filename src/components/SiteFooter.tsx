@@ -47,6 +47,7 @@ export function SiteFooter() {
                 { href: "/derby", label: "Derby #1: The 48-Hour Slugfest" },
                 { href: "/gear", label: "The Locker Room Leaderboard" },
                 { href: "/front-office", label: "The Front Office VC Index" },
+                { href: "/sponsors", label: "Own the Outfield Wall (Sponsors)" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
@@ -77,7 +78,7 @@ export function SiteFooter() {
                     </span>
                     <span>{card.name}</span>
                     <span className="font-mono text-xs text-[#1F4E3D]">
-                      ({card.grades.overall})
+                      ({card.farmTier})
                     </span>
                   </Link>
                 </li>
@@ -114,9 +115,9 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#C9BCA3] pt-6 text-xs text-[#4E5B55] sm:flex-row sm:items-center">
           <p>
-            &copy; 2026 {SITE_NAME} &mdash; Built by {STUDIO_NAME}. Daylight
-            edition. All Series 1 metrics verified honestly with zero fabricated
-            startups.
+            &copy; 2026 {SITE_NAME} &mdash; Built by {STUDIO_NAME}. South
+            Conference &middot; McKinney, TX. All Series 1 metrics verified
+            honestly with zero fabricated startups.
           </p>
           <p className="font-mono text-[11px] uppercase tracking-wider text-[#1F4E3D]">
             Powered by Beebopaloola 30-Check Scanner

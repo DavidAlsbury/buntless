@@ -6,6 +6,52 @@ export type ToolCategory =
   | "Infrastructure"
   | "Native macOS";
 
+export type FarmTier =
+  | "Rookie Ball"
+  | "Single-A"
+  | "Double-A"
+  | "Triple-A"
+  | "The Bigs";
+
+export type StageMilestone =
+  | "prototype"
+  | "verified_build"
+  | "production_launch"
+  | "paid_revenue"
+  | "scaled_revenue";
+
+export type LeagueDivision =
+  | "Enterprise and B2B SaaS"
+  | "AI Agents and Dev Tools"
+  | "Native Mac and Mobile"
+  | "Games and Interactive"
+  | "Consumer and Creator"
+  | "Commerce and Ops";
+
+export type RegionalConference =
+  | "East"
+  | "West"
+  | "North"
+  | "South"
+  | "International";
+
+export type BleacherReactionType =
+  | "moonshot"
+  | "heat"
+  | "gold_glove"
+  | "error";
+
+export interface BleacherComment {
+  id: string;
+  cardSlug: string;
+  author: string;
+  handle: string;
+  reaction: BleacherReactionType;
+  body: string;
+  createdAt: string;
+  isOfficialNote?: boolean;
+}
+
 export interface FiveToolGrades {
   ship: number;
   marketFit: number;
@@ -85,6 +131,11 @@ export interface TradingCard {
   studio: string;
   archetype: string;
   category: string;
+  division: LeagueDivision;
+  conference: RegionalConference;
+  hometown: string;
+  stageMilestone: StageMilestone;
+  farmTier: FarmTier;
   season: string;
   series: string;
   cardMonogram: string;
@@ -97,6 +148,10 @@ export interface TradingCard {
   bearCase: string;
   playbook: PlaybookStep[];
   seoGeoChecks: SeoGeoCheck[];
+  bleachers: {
+    reactions: Record<BleacherReactionType, number>;
+    comments: BleacherComment[];
+  };
   frontOffice: {
     twoWayBuilder: boolean;
     soloFounder: boolean;
@@ -138,6 +193,9 @@ export interface FrontOfficeFilters {
   under500Burn: boolean;
   ninetyPlusOverall: boolean;
   openToSeedOrAcquisition: boolean;
+  farmTier: "All" | FarmTier;
+  division: "All" | LeagueDivision;
+  conference: "All" | RegionalConference;
   query: string;
 }
 
@@ -146,6 +204,9 @@ export interface RookieDraftInput {
   builderName: string;
   liveUrl: string;
   category: string;
+  division?: LeagueDivision;
+  conference?: RegionalConference;
+  hometown?: string;
   stackTools: string[];
   teamSize: number;
   hoursLogged: number;
@@ -156,6 +217,7 @@ export interface RookieDraftInput {
 
 export interface RookiePreview {
   grades: FiveToolGrades;
+  farmTier: FarmTier;
   tierLabel: string;
   archetype: string;
   strengths: string[];
@@ -171,4 +233,16 @@ export interface DerbySponsorTier {
   slotsAvailable: number;
   tagline: string;
   perks: string[];
+}
+
+export interface SponsorPackage {
+  id: string;
+  name: string;
+  placement: string;
+  cadence: string;
+  priceLabel: string;
+  slotsLabel: string;
+  featured?: boolean;
+  tagline: string;
+  deliverables: string[];
 }

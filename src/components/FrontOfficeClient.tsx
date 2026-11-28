@@ -2,16 +2,36 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Filter, Search, ShieldAlert } from "lucide-react";
-import { filterFrontOfficeCards, getGradeTier } from "@/lib/scoring";
-import type { FrontOfficeFilters, TradingCard } from "@/lib/types";
+import { ArrowUpRight, Filter, MapPin, Search, ShieldAlert } from "lucide-react";
+import {
+  FARM_TIERS,
+  LEAGUE_DIVISIONS,
+  REGIONAL_CONFERENCES,
+} from "@/lib/cards";
+import {
+  filterFrontOfficeCards,
+  getFarmTierVisual,
+  getGradeTier,
+} from "@/lib/scoring";
+import type {
+  FarmTier,
+  FrontOfficeFilters,
+  LeagueDivision,
+  RegionalConference,
+  TradingCard,
+} from "@/lib/types";
 
 interface FrontOfficeClientProps {
   cards: TradingCard[];
 }
 
 const TOGGLE_META: Array<{
-  key: Exclude<keyof FrontOfficeFilters, "query">;
+  key:
+    | "twoWayBuilders"
+    | "soloFounders"
+    | "under500Burn"
+    | "ninetyPlusOverall"
+    | "openToSeedOrAcquisition";
   label: string;
   hint: string;
 }> = [
@@ -49,10 +69,20 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
     under500Burn: false,
     ninetyPlusOverall: false,
     openToSeedOrAcquisition: false,
+    farmTier: "All",
+    division: "All",
+    conference: "All",
     query: "",
   });
 
-  const toggle = (key: Exclude<keyof FrontOfficeFilters, "query">) => {
+  const toggle = (
+    key:
+      | "twoWayBuilders"
+      | "soloFounders"
+      | "under500Burn"
+      | "ninetyPlusOverall"
+      | "openToSeedOrAcquisition"
+  ) => {
     setFilters((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
@@ -63,6 +93,9 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
       under500Burn: false,
       ninetyPlusOverall: false,
       openToSeedOrAcquisition: false,
+      farmTier: "All",
+      division: "All",
+      conference: "All",
       query: "",
     });
   };
@@ -72,7 +105,11 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
     [cards, filters]
   );
 
-  const activeCount = TOGGLE_META.filter((t) => filters[t.key]).length;
+  const activeCount =
+    TOGGLE_META.filter((t) => filters[t.key]).length +
+    (filters.farmTier !== "All" ? 1 : 0) +
+    (filters.division !== "All" ? 1 : 0) +
+    (filters.conference !== "All" ? 1 : 0);
 
   return (
     <div className="space-y-6">
@@ -82,9 +119,9 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
           <div className="flex items-center gap-2">
             <Filter className="h-5 w-5 text-[#1F4E3D]" />
             <h2 className="font-serif text-lg font-black text-[#1C2421]">
-              Moneyball Talent &amp; Deal Filters
+              Moneyball Talent, Farm &amp; Conference Filters
             </h2>
-            <span className="rounded bg-[#FAF6EE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1F4E3D] border border-[#DED4C0]">
+            <span className="rounded border border-[#DED4C0] bg-[#FAF6EE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1F4E3D]">
               {matches.length} of {cards.length} matching
             </span>
           </div>
@@ -100,7 +137,7 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
           )}
         </div>
 
-        {/* Filter Toggle Pills */}
+        {/* Moneyball Toggle Pills */}
         <div className="mt-4 flex flex-wrap gap-2.5">
           {TOGGLE_META.map((item) => {
             const active = filters[item.key];
@@ -131,6 +168,81 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
           })}
         </div>
 
+        {/* Farm Tier, Division, and Conference Selectors */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <label className="block">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4E3D]">
+              Farm System Tier
+            </span>
+            <select
+              aria-label="Filter Front Office by Farm Tier"
+              value={filters.farmTier}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  farmTier: e.target.value as "All" | FarmTier,
+                }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
+            >
+              <option value="All">All 5 Farm Tiers</option>
+              {FARM_TIERS.map((tier) => (
+                <option key={tier} value={tier}>
+                  {tier}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4E3D]">
+              League Division
+            </span>
+            <select
+              aria-label="Filter Front Office by Division"
+              value={filters.division}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  division: e.target.value as "All" | LeagueDivision,
+                }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
+            >
+              <option value="All">All 6 Divisions</option>
+              {LEAGUE_DIVISIONS.map((div) => (
+                <option key={div} value={div}>
+                  {div}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4E3D]">
+              Regional Conference
+            </span>
+            <select
+              aria-label="Filter Front Office by Regional Conference"
+              value={filters.conference}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  conference: e.target.value as "All" | RegionalConference,
+                }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
+            >
+              <option value="All">All 5 Conferences</option>
+              {REGIONAL_CONFERENCES.map((conf) => (
+                <option key={conf} value={conf}>
+                  {conf} Conference
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
         <label className="relative mt-4 flex min-h-[44px] items-center">
           <span className="sr-only">Search Front Office roster</span>
           <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6C7872]" />
@@ -140,7 +252,7 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
             onChange={(e) =>
               setFilters((prev) => ({ ...prev, query: e.target.value }))
             }
-            placeholder="Search by builder, category, Swift, Supabase, Next.js..."
+            placeholder="Search by builder, McKinney, Double-A, Swift, Supabase, Next.js..."
             className="min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] py-2 pl-10 pr-4 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
           />
         </label>
@@ -150,6 +262,7 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
       <div className="grid gap-5 lg:grid-cols-2">
         {matches.map((card) => {
           const tier = getGradeTier(card.grades.overall);
+          const farm = getFarmTierVisual(card.farmTier);
           return (
             <article
               key={card.slug}
@@ -158,9 +271,14 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded bg-[#1F4E3D] px-2 py-0.5 font-mono text-[11px] font-bold text-[#FAF6EE]">
                         #{card.cardNumber}
+                      </span>
+                      <span
+                        className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${farm.badgeClass}`}
+                      >
+                        {card.farmTier}
                       </span>
                       <span className="rounded border border-[#C9A24B] bg-[#FAF6EE] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#9B7727]">
                         {card.frontOffice.availabilityLabel}
@@ -170,8 +288,11 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
                       {card.name}
                     </h3>
                     <p className="text-sm text-[#4E5B55]">
-                      {card.builder} &middot; {card.archetype} &middot;{" "}
-                      {card.category}
+                      {card.builder} &middot; {card.division}
+                    </p>
+                    <p className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[#1F4E3D]">
+                      <MapPin className="h-3.5 w-3.5 text-[#C63D2F]" />
+                      {card.conference} Conference &middot; {card.hometown}
                     </p>
                   </div>
 
@@ -179,7 +300,7 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
                     className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#FAF6EE] ${
                       tier.isGoldFoil
                         ? "gold-foil-seal text-[#1C2421]"
-                        : "bg-[#F2EBDC] border-[#C9A24B] text-[#1F4E3D]"
+                        : "border-[#C9A24B] bg-[#F2EBDC] text-[#1F4E3D]"
                     }`}
                   >
                     <span className="font-mono text-[9px] font-bold uppercase">

@@ -6,16 +6,18 @@ import {
   ArrowLeft,
   CheckCircle2,
   ExternalLink,
+  MapPin,
   ShieldAlert,
   Sparkles,
   Wrench,
 } from "lucide-react";
+import { BleachersSection } from "@/components/BleachersSection";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareCardButton } from "@/components/ShareCardButton";
 import { TradingCard3D } from "@/components/TradingCard3D";
 import { getCardBySlug, SERIES_1_CARDS } from "@/lib/cards";
 import { buildCardGraph } from "@/lib/schema";
-import { getGradeTier, slugifyTool } from "@/lib/scoring";
+import { getFarmTierVisual, getGradeTier, slugifyTool } from "@/lib/scoring";
 import { canonicalUrl } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -33,8 +35,8 @@ export async function generateMetadata({
     return { title: "Card Not Found" };
   }
   return {
-    title: `${card.name} (#${card.cardNumber}) — Verified Card Dossier`,
-    description: `${card.name} by ${card.builder} (${card.studio}): Overall ${card.grades.overall}/100 (Ship ${card.grades.ship}, Fit ${card.grades.marketFit}, Reach ${card.grades.reach}, Stage ${card.grades.stage}, Efficiency ${card.grades.efficiency}). Burn ${card.telemetry.burnDisplay}.`,
+    title: `${card.name} (#${card.cardNumber}) — ${card.farmTier} Card Dossier`,
+    description: `${card.name} (${card.farmTier}, ${card.division}, ${card.conference} Conference — ${card.hometown}): Overall ${card.grades.overall}/100, Burn ${card.telemetry.burnDisplay}.`,
     alternates: {
       canonical: canonicalUrl(`/cards/${card.slug}`),
     },
@@ -53,6 +55,7 @@ export default async function CardDossierPage({
   }
 
   const tier = getGradeTier(card.grades.overall);
+  const farm = getFarmTierVisual(card.farmTier);
   const fiveTools = [
     {
       label: "Ship",
@@ -98,8 +101,13 @@ export default async function CardDossierPage({
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`rounded px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider ${farm.badgeClass}`}
+          >
+            {card.farmTier} &middot; {farm.finishLabel}
+          </span>
           <span className="rounded bg-[#1F4E3D] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#E2C374]">
-            Card #{card.cardNumber} &middot; {card.series}
+            Card #{card.cardNumber}
           </span>
           {card.liveUrl && (
             <a
@@ -132,25 +140,30 @@ export default async function CardDossierPage({
           <div className="rounded-2xl border-2 border-[#1F4E3D] bg-[#FFFFFF] p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#C63D2F]">
-                  {card.category} &middot; {card.platformType} &middot;{" "}
-                  {card.archetype}
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#C63D2F]">
+                  {card.division} &middot; {card.platformType}
                 </p>
                 <h1 className="mt-1.5 font-serif text-3xl font-black text-[#1C2421] sm:text-4xl">
                   {card.name}
                 </h1>
                 <p className="mt-1 text-base text-[#4E5B55]">{card.subtitle}</p>
-                <p className="mt-2 font-mono text-xs text-[#1F4E3D]">
-                  Builder: <strong>{card.builder}</strong> ({card.studio}) &middot;
-                  Verified {card.telemetry.verifiedDate}
-                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#1F4E3D]">
+                  <span>
+                    Builder: <strong>{card.builder}</strong> ({card.studio})
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-[#C63D2F]" />
+                    <strong>{card.conference} Conference</strong> &middot;{" "}
+                    {card.hometown}
+                  </span>
+                </div>
               </div>
 
               <div
                 className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#FAF6EE] ${
                   tier.isGoldFoil
                     ? "gold-foil-seal text-[#1C2421]"
-                    : "bg-[#F2EBDC] border-[#C9A24B] text-[#1F4E3D]"
+                    : "border-[#C9A24B] bg-[#F2EBDC] text-[#1F4E3D]"
                 }`}
               >
                 <span className="font-mono text-[10px] font-bold uppercase">
@@ -309,6 +322,14 @@ export default async function CardDossierPage({
         </div>
       </section>
 
+      {/* The Bleachers — Baseball Reactions & Banter */}
+      <BleachersSection
+        cardSlug={card.slug}
+        cardName={card.name}
+        initialReactions={card.bleachers.reactions}
+        initialComments={card.bleachers.comments}
+      />
+
       {/* Workflow Playbook */}
       <section className="rounded-2xl border border-[#DED4C0] bg-[#FFFFFF] p-6">
         <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#1F4E3D]">
@@ -356,7 +377,8 @@ export default async function CardDossierPage({
             </span>
             {card.telemetry.seoScore !== null && (
               <span className="rounded bg-[#C9A24B] px-3 py-1.5 text-[#1C2421]">
-                SEO {card.telemetry.seoScore} &middot; GEO {card.telemetry.geoScore}
+                SEO {card.telemetry.seoScore} &middot; GEO{" "}
+                {card.telemetry.geoScore}
               </span>
             )}
           </div>
@@ -378,7 +400,7 @@ export default async function CardDossierPage({
                   <p className="text-xs font-bold text-[#1C2421]">
                     #{check.checkNumber} {check.title}
                   </p>
-                  <span className="rounded bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#1F4E3D] border border-[#DED4C0]">
+                  <span className="rounded border border-[#DED4C0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#1F4E3D]">
                     {check.track.toUpperCase()}
                   </span>
                 </div>

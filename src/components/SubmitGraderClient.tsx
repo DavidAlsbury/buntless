@@ -12,8 +12,14 @@ import {
   XCircle,
 } from "lucide-react";
 import { TradingCard3D } from "./TradingCard3D";
+import { LEAGUE_DIVISIONS, REGIONAL_CONFERENCES } from "@/lib/cards";
 import { estimateRookieCard } from "@/lib/scoring";
-import type { LiveScanResult, TradingCard } from "@/lib/types";
+import type {
+  LeagueDivision,
+  LiveScanResult,
+  RegionalConference,
+  TradingCard,
+} from "@/lib/types";
 
 const QUICK_TOOLS = [
   "Next.js 16",
@@ -29,20 +35,15 @@ const QUICK_TOOLS = [
   "PostgreSQL",
 ];
 
-const CATEGORIES = [
-  "B2B SaaS",
-  "Developer Tool",
-  "AI Workflow",
-  "Venture Foundry",
-  "macOS Utility",
-  "Consumer App",
-];
-
 export function SubmitGraderClient() {
   const [projectName, setProjectName] = useState("");
   const [builderName, setBuilderName] = useState("");
   const [liveUrl, setLiveUrl] = useState("");
-  const [category, setCategory] = useState("B2B SaaS");
+  const [division, setDivision] = useState<LeagueDivision>(
+    "Enterprise and B2B SaaS"
+  );
+  const [conference, setConference] = useState<RegionalConference>("South");
+  const [hometown, setHometown] = useState("McKinney, TX");
   const [tagline, setTagline] = useState("");
   const [stackTools, setStackTools] = useState<string[]>([
     "Next.js 16",
@@ -72,7 +73,10 @@ export function SubmitGraderClient() {
           projectName: projectName || "Your Rookie Build",
           builderName: builderName || "Independent Builder",
           liveUrl: liveUrl || "https://example.com",
-          category,
+          category: division,
+          division,
+          conference,
+          hometown,
           tagline,
           stackTools,
           teamSize,
@@ -86,7 +90,9 @@ export function SubmitGraderClient() {
       projectName,
       builderName,
       liveUrl,
-      category,
+      division,
+      conference,
+      hometown,
       tagline,
       stackTools,
       teamSize,
@@ -99,12 +105,13 @@ export function SubmitGraderClient() {
 
   const previewCard: TradingCard = useMemo(() => {
     const cleanName = projectName.trim() || "Rookie Entry";
-    const monogram = cleanName
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? "")
-      .join("")
-      .slice(0, 3) || "RK";
+    const monogram =
+      cleanName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase() ?? "")
+        .join("")
+        .slice(0, 3) || "RK";
 
     return {
       cardNumber: "NEW",
@@ -120,7 +127,12 @@ export function SubmitGraderClient() {
       builderHandle: "@rookie",
       studio: "Independent",
       archetype: rookiePreview.archetype,
-      category,
+      category: division,
+      division,
+      conference,
+      hometown: hometown.trim() || "Sandlot USA",
+      stageMilestone: scanResult?.ok ? "verified_build" : "prototype",
+      farmTier: rookiePreview.farmTier,
       season: "Inaugural Season 2026",
       series: "Rookie Preview",
       cardMonogram: monogram,
@@ -145,6 +157,10 @@ export function SubmitGraderClient() {
       bearCase: rookiePreview.bearCase,
       playbook: [],
       seoGeoChecks: scanResult?.checks ?? [],
+      bleachers: {
+        reactions: { moonshot: 0, heat: 0, gold_glove: 0, error: 0 },
+        comments: [],
+      },
       frontOffice: {
         twoWayBuilder: teamSize === 1,
         soloFounder: teamSize === 1,
@@ -159,7 +175,9 @@ export function SubmitGraderClient() {
     liveUrl,
     builderName,
     rookiePreview,
-    category,
+    division,
+    conference,
+    hometown,
     teamSize,
     daysToShip,
     hoursLogged,
@@ -184,7 +202,9 @@ export function SubmitGraderClient() {
   const handleRunLiveScan = async () => {
     setScanError(null);
     if (!liveUrl.trim()) {
-      setScanError("Enter a live public URL first (for example, https://beebopaloola.com).");
+      setScanError(
+        "Enter a live public URL first (for example, https://beebopaloola.com)."
+      );
       return;
     }
     setScanning(true);
@@ -222,7 +242,10 @@ export function SubmitGraderClient() {
           projectName,
           builderName,
           liveUrl,
-          category,
+          category: division,
+          division,
+          conference,
+          hometown,
           tagline,
           stackTools,
           teamSize,
@@ -354,20 +377,20 @@ export function SubmitGraderClient() {
           )}
         </div>
 
-        {/* Category & Tagline */}
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Division, Conference & Hometown */}
+        <div className="grid gap-4 sm:grid-cols-3">
           <label className="block">
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
-              League Category
+              League Division
             </span>
             <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
+              value={division}
+              onChange={(e) => setDivision(e.target.value as LeagueDivision)}
+              className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
             >
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+              {LEAGUE_DIVISIONS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
                 </option>
               ))}
             </select>
@@ -375,17 +398,49 @@ export function SubmitGraderClient() {
 
           <label className="block">
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
-              One-Line Product Thesis
+              Conference
+            </span>
+            <select
+              value={conference}
+              onChange={(e) =>
+                setConference(e.target.value as RegionalConference)
+              }
+              className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
+            >
+              {REGIONAL_CONFERENCES.map((c) => (
+                <option key={c} value={c}>
+                  {c} Conference
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
+              Home City
             </span>
             <input
               type="text"
-              value={tagline}
-              onChange={(e) => setTagline(e.target.value)}
-              placeholder="What does it ship and for whom?"
-              className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
+              value={hometown}
+              onChange={(e) => setHometown(e.target.value)}
+              placeholder="e.g., McKinney, TX"
+              className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
             />
           </label>
         </div>
+
+        <label className="block">
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
+            One-Line Product Thesis
+          </span>
+          <input
+            type="text"
+            value={tagline}
+            onChange={(e) => setTagline(e.target.value)}
+            placeholder="What does it ship and for whom?"
+            className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
+          />
+        </label>
 
         {/* Build Telemetry */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -440,7 +495,9 @@ export function SubmitGraderClient() {
               min={0}
               max={500000}
               value={burnUsd}
-              onChange={(e) => setBurnUsd(Math.max(0, Number(e.target.value) || 0))}
+              onChange={(e) =>
+                setBurnUsd(Math.max(0, Number(e.target.value) || 0))
+              }
               className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3 py-2 font-mono text-sm font-bold text-[#1C2421]"
             />
           </label>
@@ -621,7 +678,7 @@ export function SubmitGraderClient() {
       {/* Right: Instant Interactive Flippable Rookie Card Preview */}
       <div className="space-y-4 lg:sticky lg:top-36 lg:self-start">
         <div className="rounded-xl border border-[#DED4C0] bg-[#FFFFFF] p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#1F4E3D]">
                 Live Rookie Card Preview
@@ -630,8 +687,8 @@ export function SubmitGraderClient() {
                 Click card to flip between front &amp; projected Box Score back
               </p>
             </div>
-            <span className="rounded bg-[#FAF6EE] px-2.5 py-1 font-mono text-xs font-bold text-[#9B7727] border border-[#C9A24B]">
-              {rookiePreview.tierLabel}
+            <span className="rounded border border-[#C9A24B] bg-[#FAF6EE] px-2.5 py-1 font-mono text-xs font-bold text-[#9B7727]">
+              {rookiePreview.farmTier}
             </span>
           </div>
         </div>

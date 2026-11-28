@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { href: "/derby", label: "Derby" },
   { href: "/gear", label: "Locker Room" },
   { href: "/front-office", label: "Front Office" },
+  { href: "/sponsors", label: "Sponsors" },
   { href: "/submit", label: "Live Grader" },
 ];
 
@@ -29,7 +30,10 @@ export function SiteHeader() {
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="inline-flex items-center gap-1.5 rounded border border-[#C9A24B]/70 bg-[#163A2D] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#E2C374]">
-                <span className="h-2 w-2 rounded-full bg-[#C63D2F]" aria-hidden="true" />
+                <span
+                  className="h-2 w-2 rounded-full bg-[#C63D2F]"
+                  aria-hidden="true"
+                />
                 {SEASON_LABEL}
               </span>
               <span className="hidden font-display text-sm font-semibold uppercase tracking-wider text-[#FAF6EE]/90 md:inline">
@@ -55,7 +59,6 @@ export function SiteHeader() {
             href="/"
             className="group inline-flex min-h-[44px] items-center gap-3"
           >
-            {/* Diamond Baseball Plate Emblem */}
             <span
               className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-md border-2 border-[#1F4E3D] bg-[#FFFFFF] shadow-xs transition group-hover:border-[#C63D2F]"
               aria-hidden="true"
@@ -89,7 +92,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex min-h-[44px] items-center rounded-md px-3.5 py-2 font-display text-sm font-bold uppercase tracking-wider transition ${
+                  className={`inline-flex min-h-[44px] items-center rounded-md px-3 py-2 font-display text-sm font-bold uppercase tracking-wider transition ${
                     active
                       ? "bg-[#1F4E3D] text-[#FAF6EE]"
                       : "text-[#1C2421] hover:bg-[#F2EBDC] hover:text-[#1F4E3D]"
@@ -148,7 +151,7 @@ export function SiteHeader() {
                     className={`flex min-h-[44px] items-center rounded-md px-3.5 py-2 font-display text-sm font-bold uppercase tracking-wider ${
                       active
                         ? "bg-[#1F4E3D] text-[#FAF6EE]"
-                        : "bg-[#FFFFFF] text-[#1C2421] border border-[#DED4C0]"
+                        : "border border-[#DED4C0] bg-[#FFFFFF] text-[#1C2421]"
                     }`}
                   >
                     {item.label}

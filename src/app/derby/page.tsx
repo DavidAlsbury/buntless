@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CheckCircle2, Flame, Trophy } from "lucide-react";
+import { CalledYourShotBracket } from "@/components/CalledYourShotBracket";
 import { DerbyWaitlistForm } from "@/components/DerbyWaitlistForm";
 import { JsonLd } from "@/components/JsonLd";
 import { PitchClock } from "@/components/PitchClock";
@@ -10,7 +12,7 @@ import { canonicalUrl, DERBY_NAME, SEASON_LABEL } from "@/lib/site";
 export const metadata: Metadata = {
   title: `${DERBY_NAME} — The Slugfest Arena`,
   description:
-    "Compete in Derby #1: The 48-Hour Slugfest. Live Pitch Clock countdown, 48-hour sprint rules, dev-tool sponsor ballpark tiers, and builder waitlist registration.",
+    "Compete in Derby #1: The 48-Hour Slugfest. Live Pitch Clock countdown, free play-money Called Your Shot Pick Em bracket, sprint rules, sponsor tiers, and waitlist.",
   alternates: {
     canonical: canonicalUrl("/derby"),
   },
@@ -53,6 +55,9 @@ export default function DerbyPage() {
           </div>
         </div>
       </section>
+
+      {/* Free Play-Money Called Your Shot Pick Em Bracket */}
+      <CalledYourShotBracket />
 
       {/* Derby #1 Sprint Rules */}
       <section aria-labelledby="derby-rules-heading" className="space-y-5">
@@ -104,10 +109,12 @@ export default function DerbyPage() {
               Sponsor Ballpark Tiers
             </h2>
           </div>
-          <p className="text-sm text-[#4E5B55]">
-            Put your framework, database, or AI API inside real builders&apos;
-            Locker Bags during Derby #1.
-          </p>
+          <Link
+            href="/sponsors"
+            className="inline-flex min-h-[44px] items-center font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D] underline decoration-[#C9A24B] underline-offset-4 hover:text-[#C63D2F]"
+          >
+            Explore All 5 Sponsor Packages on /sponsors &rarr;
+          </Link>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -160,8 +167,8 @@ export default function DerbyPage() {
                   </ul>
                 </div>
 
-                <a
-                  href="#derby-waitlist"
+                <Link
+                  href="/sponsors"
                   className={`mt-6 inline-flex min-h-[44px] items-center justify-center rounded-md px-4 py-2.5 font-display text-xs font-bold uppercase tracking-wider transition ${
                     featured
                       ? "bg-[#C63D2F] text-[#FFFFFF] hover:bg-[#A53024]"
@@ -169,7 +176,7 @@ export default function DerbyPage() {
                   }`}
                 >
                   Reserve {tier.name}
-                </a>
+                </Link>
               </article>
             );
           })}

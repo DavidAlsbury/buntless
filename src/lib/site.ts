@@ -5,6 +5,8 @@ export const SEASON_LABEL = "Inaugural Season 2026";
 export const DERBY_NAME = "Derby #1: The 48-Hour Slugfest";
 export const DERBY_TARGET_ISO = "2026-12-18T18:00:00Z";
 export const CONTACT_EMAIL = "frontoffice@buntless.com";
+export const SPONSOR_BOOKING_URL =
+  "https://calendar.app.google/xg5xigjLiMGcQn2X9";
 
 export function getSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -18,7 +20,7 @@ export function getSiteUrl(): string {
       : `https://${vercelProd}`;
     return withProto.replace(/\/+$/, "");
   }
-  return "https://buntless.vercel.app";
+  return "https://buntless.com";
 }
 
 export function canonicalUrl(pathname: string): string {

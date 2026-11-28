@@ -3,8 +3,23 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
-import { getGradeTier, sortLeagueLeaders } from "@/lib/scoring";
-import type { SortMetric, TradingCard } from "@/lib/types";
+import {
+  FARM_TIERS,
+  LEAGUE_DIVISIONS,
+  REGIONAL_CONFERENCES,
+} from "@/lib/cards";
+import {
+  getFarmTierVisual,
+  getGradeTier,
+  sortLeagueLeaders,
+} from "@/lib/scoring";
+import type {
+  FarmTier,
+  LeagueDivision,
+  RegionalConference,
+  SortMetric,
+  TradingCard,
+} from "@/lib/types";
 
 interface LeagueLeadersTableProps {
   cards: TradingCard[];
@@ -22,26 +37,36 @@ const SORT_COLUMNS: Array<{ key: SortMetric; label: string }> = [
 export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
   const [sortBy, setSortBy] = useState<SortMetric>("overall");
   const [direction, setDirection] = useState<"desc" | "asc">("desc");
-  const [category, setCategory] = useState<string>("All");
+  const [farmTier, setFarmTier] = useState<"All" | FarmTier>("All");
+  const [division, setDivision] = useState<"All" | LeagueDivision>("All");
+  const [conference, setConference] = useState<"All" | RegionalConference>(
+    "All"
+  );
   const [query, setQuery] = useState<string>("");
-
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(cards.map((c) => c.category)));
-    return ["All", ...unique];
-  }, [cards]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = cards.filter((c) => {
-      if (category !== "All" && c.category !== category) return false;
+      if (farmTier !== "All" && c.farmTier !== farmTier) return false;
+      if (division !== "All" && c.division !== division) return false;
+      if (conference !== "All" && c.conference !== conference) return false;
       if (!q) return true;
-      return [c.name, c.builder, c.category, c.archetype, ...c.lockerBag]
+      return [
+        c.name,
+        c.builder,
+        c.division,
+        c.conference,
+        c.hometown,
+        c.farmTier,
+        c.archetype,
+        ...c.lockerBag,
+      ]
         .join(" ")
         .toLowerCase()
         .includes(q);
     });
     return sortLeagueLeaders(filtered, sortBy, direction);
-  }, [cards, category, query, sortBy, direction]);
+  }, [cards, farmTier, division, conference, query, sortBy, direction]);
 
   const handleSort = (metric: SortMetric) => {
     if (sortBy === metric) {
@@ -52,47 +77,126 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
     }
   };
 
+  const hasActiveFilters =
+    farmTier !== "All" ||
+    division !== "All" ||
+    conference !== "All" ||
+    query.trim().length > 0;
+
   return (
     <div className="rounded-2xl border-2 border-[#1F4E3D] bg-[#FFFFFF] shadow-sm">
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col gap-3 border-b border-[#DED4C0] bg-[#FAF6EE] p-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Farm Tier, Division, Conference & Search Filter Bar */}
+      <div className="space-y-3 border-b border-[#DED4C0] bg-[#FAF6EE] p-4">
+        {/* Farm System Tier Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          {categories.map((cat) => (
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F4E3D]">
+            Farm Tier:
+          </span>
+          {(["All", ...FARM_TIERS] as const).map((tier) => (
             <button
-              key={cat}
+              key={tier}
               type="button"
-              onClick={() => setCategory(cat)}
-              className={`min-h-[44px] rounded-md px-3.5 py-2 font-display text-xs font-bold uppercase tracking-wider transition ${
-                category === cat
+              onClick={() => setFarmTier(tier)}
+              className={`min-h-[44px] rounded-md px-3 py-1.5 font-display text-xs font-bold uppercase tracking-wider transition ${
+                farmTier === tier
                   ? "bg-[#1F4E3D] text-[#FAF6EE]"
                   : "border border-[#C9BCA3] bg-[#FFFFFF] text-[#1C2421] hover:border-[#1F4E3D]"
               }`}
             >
-              {cat}
+              {tier}
             </button>
           ))}
         </div>
 
-        <label className="relative flex min-h-[44px] w-full items-center sm:w-64">
-          <span className="sr-only">Filter league leaders by name or tool</span>
-          <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[#6C7872]" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search cards or tools..."
-            className="min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FFFFFF] py-2 pl-9 pr-3 text-sm text-[#1C2421] placeholder:text-[#6C7872] focus:border-[#1F4E3D] focus:outline-none"
-          />
-        </label>
+        {/* Division, Conference & Search Row */}
+        <div className="grid gap-3 md:grid-cols-3">
+          <label className="block">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4E5B55]">
+              Division
+            </span>
+            <select
+              aria-label="Filter by League Division"
+              value={division}
+              onChange={(e) =>
+                setDivision(e.target.value as "All" | LeagueDivision)
+              }
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:outline-none"
+            >
+              <option value="All">All 6 Divisions</option>
+              {LEAGUE_DIVISIONS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4E5B55]">
+              Regional Conference
+            </span>
+            <select
+              aria-label="Filter by Regional Conference"
+              value={conference}
+              onChange={(e) =>
+                setConference(e.target.value as "All" | RegionalConference)
+              }
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:outline-none"
+            >
+              <option value="All">All 5 Conferences</option>
+              {REGIONAL_CONFERENCES.map((c) => (
+                <option key={c} value={c}>
+                  {c} Conference
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4E5B55]">
+              Search Cards or Stack
+            </span>
+            <div className="relative mt-1 flex min-h-[44px] items-center">
+              <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[#6C7872]" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search McKinney, Swift, Next.js..."
+                className="min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FFFFFF] py-2 pl-9 pr-3 text-sm text-[#1C2421] placeholder:text-[#6C7872] focus:border-[#1F4E3D] focus:outline-none"
+              />
+            </div>
+          </label>
+        </div>
+
+        {hasActiveFilters && (
+          <div className="flex items-center justify-between pt-1 text-xs">
+            <span className="font-mono text-[#4E5B55]">
+              Showing {rows.length} of {cards.length} verified cards
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setFarmTier("All");
+                setDivision("All");
+                setConference("All");
+                setQuery("");
+              }}
+              className="min-h-[44px] rounded px-3 py-1 font-mono text-xs font-bold uppercase text-[#C63D2F] hover:bg-[#FFFFFF]"
+            >
+              Reset All Filters
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Responsive Sortable Box Score Table */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[780px] border-collapse text-left">
+        <table className="w-full min-w-[880px] border-collapse text-left">
           <thead>
             <tr className="border-b-2 border-[#1F4E3D] bg-[#F2EBDC] font-mono text-xs uppercase tracking-wider text-[#1F4E3D]">
               <th className="px-4 py-3">Rank / Card</th>
-              <th className="px-4 py-3">Builder &amp; Category</th>
+              <th className="px-4 py-3">Farm / Division / Conf</th>
               <th className="px-4 py-3">Burn</th>
               {SORT_COLUMNS.map((col) => {
                 const active = sortBy === col.key;
@@ -123,11 +227,9 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
           <tbody className="divide-y divide-[#DED4C0] text-sm">
             {rows.map((card, index) => {
               const tier = getGradeTier(card.grades.overall);
+              const farm = getFarmTierVisual(card.farmTier);
               return (
-                <tr
-                  key={card.slug}
-                  className="transition hover:bg-[#FAF6EE]"
-                >
+                <tr key={card.slug} className="transition hover:bg-[#FAF6EE]">
                   <td className="px-4 py-3.5">
                     <Link
                       href={`/cards/${card.slug}`}
@@ -141,15 +243,24 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
                           {card.name}
                         </p>
                         <p className="font-mono text-[11px] text-[#6C7872]">
-                          Card #{card.cardNumber} &middot; {tier.label}
+                          Card #{card.cardNumber} &middot; {card.builder}
                         </p>
                       </div>
                     </Link>
                   </td>
                   <td className="px-4 py-3.5">
-                    <p className="font-medium text-[#1C2421]">{card.builder}</p>
-                    <p className="font-mono text-xs text-[#4E5B55]">
-                      {card.category} &middot; {card.archetype}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${farm.badgeClass}`}
+                      >
+                        {card.farmTier}
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[#1C2421]">
+                        {card.division}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-mono text-[11px] text-[#4E5B55]">
+                      {card.conference} Conference &middot; {card.hometown}
                     </p>
                   </td>
                   <td className="px-4 py-3.5 font-mono text-xs font-bold text-[#C63D2F] tabular-nums">
@@ -191,7 +302,8 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
                   colSpan={9}
                   className="px-4 py-8 text-center text-sm text-[#4E5B55]"
                 >
-                  No verified Series 1 cards matched &ldquo;{query}&rdquo;.
+                  No verified Series 1 cards matched those Division, Conference,
+                  or Farm Tier filters yet.
                 </td>
               </tr>
             )}

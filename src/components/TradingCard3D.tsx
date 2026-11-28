@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, RotateCw, ShieldAlert } from "lucide-react";
-import { getGradeTier } from "@/lib/scoring";
+import { ArrowUpRight, MapPin, RotateCw, ShieldAlert } from "lucide-react";
+import { getFarmTierVisual, getGradeTier } from "@/lib/scoring";
 import type { TradingCard } from "@/lib/types";
 
 interface TradingCard3DProps {
@@ -30,16 +30,17 @@ export function TradingCard3D({
 }: TradingCard3DProps) {
   const [flipped, setFlipped] = useState(defaultFlipped);
   const tier = getGradeTier(card.grades.overall);
+  const farm = getFarmTierVisual(card.farmTier);
 
   const toggleFlip = () => setFlipped((prev) => !prev);
 
   return (
-    <div className="card-scene h-[490px] w-full select-none">
+    <div className="card-scene h-[520px] w-full select-none">
       <div
         role="button"
         tabIndex={0}
         aria-pressed={flipped}
-        aria-label={`${card.name} trading card #${card.cardNumber}. Press Enter or click to flip between collector front and verified stat-line back.`}
+        aria-label={`${card.name} trading card #${card.cardNumber}, ${card.farmTier}. Press Enter or click to flip between collector front and verified stat-line back.`}
         onClick={toggleFlip}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -52,19 +53,26 @@ export function TradingCard3D({
         }`}
       >
         {/* ================= COLLECTOR FRONT ================= */}
-        <article className="card-face flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#1F4E3D] bg-[#FFFFFF] p-3 shadow-[0_12px_28px_rgba(28,36,33,0.12)]">
-          {/* Vintage Double-Border Cream Cardstock Frame */}
-          <div className="flex h-full flex-col justify-between rounded-xl border border-[#C9A24B] bg-[#FAF6EE] p-4">
-            {/* Top Ribbon: Card # + Gold Foil Seal */}
+        <article
+          className={`card-face flex flex-col justify-between overflow-hidden rounded-2xl p-2.5 ${farm.outerBorderClass}`}
+        >
+          {/* Vintage Cream Cardstock Inner Frame */}
+          <div className="flex h-full flex-col justify-between rounded-xl border border-[#C9A24B]/80 bg-[#FAF6EE] p-4">
+            {/* Top Ribbon: Card # + Farm Tier Badge + Gold Foil Seal */}
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded bg-[#1F4E3D] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FAF6EE]">
-                  <span>#{card.cardNumber}</span>
-                  <span className="text-[#E2C374]">&bull;</span>
-                  <span>{card.series}</span>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center rounded bg-[#1F4E3D] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FAF6EE]">
+                    #{card.cardNumber}
+                  </span>
+                  <span
+                    className={`inline-flex items-center rounded px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider ${farm.badgeClass}`}
+                  >
+                    {card.farmTier}
+                  </span>
                 </div>
-                <p className="mt-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C63D2F]">
-                  {card.category}
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#C63D2F]">
+                  {card.division}
                 </p>
               </div>
 
@@ -73,7 +81,7 @@ export function TradingCard3D({
                 className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#FAF6EE] text-[#1C2421] ${
                   tier.isGoldFoil
                     ? "gold-foil-seal"
-                    : "bg-[#F2EBDC] border-[#C9A24B] shadow-xs"
+                    : "border-[#C9A24B] bg-[#F2EBDC] shadow-xs"
                 }`}
               >
                 <span className="font-mono text-[9px] font-extrabold uppercase tracking-[0.14em]">
@@ -86,15 +94,14 @@ export function TradingCard3D({
             </div>
 
             {/* Center Vintage Diamond Emblem Field */}
-            <div className="relative my-3 flex flex-1 flex-col items-center justify-center rounded-lg border border-[#DED4C0] bg-[#FFFFFF] px-4 py-4 text-center">
-              {/* Corner Rivets */}
+            <div className="relative my-2.5 flex flex-1 flex-col items-center justify-center rounded-lg border border-[#DED4C0] bg-[#FFFFFF] px-4 py-3.5 text-center">
               <span className="absolute left-2 top-2 h-1.5 w-1.5 rounded-full bg-[#C9A24B]" />
               <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#C9A24B]" />
               <span className="absolute bottom-2 left-2 h-1.5 w-1.5 rounded-full bg-[#C9A24B]" />
               <span className="absolute bottom-2 right-2 h-1.5 w-1.5 rounded-full bg-[#C9A24B]" />
 
-              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-xl border-2 border-[#1F4E3D] bg-[#FAF6EE] shadow-inner">
-                <span className="font-display text-2xl font-black tracking-tight text-[#1F4E3D]">
+              <div className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-xl border-2 border-[#1F4E3D] bg-[#FAF6EE] shadow-inner">
+                <span className="font-display text-xl font-black tracking-tight text-[#1F4E3D]">
                   {card.cardMonogram}
                 </span>
               </div>
@@ -106,10 +113,16 @@ export function TradingCard3D({
                 {card.subtitle}
               </p>
 
-              {/* Archetype Pennant */}
-              <span className="mt-3 inline-flex items-center rounded-full border border-[#1F4E3D]/30 bg-[#FAF6EE] px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F4E3D]">
-                {card.archetype}
-              </span>
+              {/* Conference + Hometown Tag */}
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+                <span className="inline-flex items-center rounded-full border border-[#1F4E3D]/30 bg-[#FAF6EE] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4E3D]">
+                  {card.archetype}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#DED4C0] bg-[#FAF6EE] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#4E5B55]">
+                  <MapPin className="h-3 w-3 text-[#C63D2F]" />
+                  {card.conference} &middot; {card.hometown}
+                </span>
+              </div>
             </div>
 
             {/* Bottom Builder & Mini Box Score Strip */}
@@ -127,10 +140,10 @@ export function TradingCard3D({
                 </div>
                 <div>
                   <p className="font-mono text-[10px] uppercase text-[#6C7872]">
-                    TEAM
+                    TIER
                   </p>
-                  <p className="font-mono text-xs font-bold text-[#1C2421] tabular-nums">
-                    {card.telemetry.teamSize} Builder
+                  <p className="font-mono text-xs font-bold text-[#1C2421]">
+                    {farm.finishLabel}
                   </p>
                 </div>
                 <div>
@@ -144,14 +157,14 @@ export function TradingCard3D({
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#1C2421]">
+                <span className="truncate font-semibold text-[#1C2421]">
                   {card.builder}
                   <span className="font-normal text-[#6C7872]">
                     {" "}
                     &middot; {card.studio}
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-[#1F4E3D]">
+                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-bold uppercase text-[#1F4E3D]">
                   <RotateCw className="h-3.5 w-3.5" />
                   Flip
                 </span>
@@ -161,25 +174,28 @@ export function TradingCard3D({
         </article>
 
         {/* ================= VINTAGE STAT-LINE BACK ================= */}
-        <article className="card-face card-face-back flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#1F4E3D] bg-[#F2EBDC] p-3 shadow-[0_12px_28px_rgba(28,36,33,0.14)]">
+        <article
+          className={`card-face card-face-back flex flex-col justify-between overflow-hidden rounded-2xl p-2.5 ${farm.outerBorderClass}`}
+        >
           <div className="flex h-full flex-col justify-between rounded-xl border border-[#1F4E3D]/40 bg-[#FAF6EE] p-4">
             {/* Stat Back Header */}
             <div className="flex items-center justify-between border-b-2 border-[#1F4E3D] pb-2">
-              <div>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#C63D2F]">
-                  CARD #{card.cardNumber} &middot; VERIFIED BOX SCORE
+              <div className="min-w-0">
+                <p className="truncate font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#C63D2F]">
+                  #{card.cardNumber} &middot; {card.farmTier} &middot;{" "}
+                  {card.conference}
                 </p>
-                <h3 className="font-serif text-base font-black text-[#1C2421]">
+                <h3 className="truncate font-serif text-base font-black text-[#1C2421]">
                   {card.name}
                 </h3>
               </div>
-              <span className="rounded bg-[#1F4E3D] px-2 py-1 font-mono text-xs font-bold text-[#E2C374] tabular-nums">
+              <span className="shrink-0 rounded bg-[#1F4E3D] px-2 py-1 font-mono text-xs font-bold text-[#E2C374] tabular-nums">
                 {card.grades.overall} OVR
               </span>
             </div>
 
             {/* 0-100 5-Tool Stat Bars */}
-            <div className="my-2.5 space-y-1.5">
+            <div className="my-2 space-y-1.5">
               {TOOL_ROWS.map((row) => {
                 const score = card.grades[row.key];
                 return (
@@ -205,7 +221,7 @@ export function TradingCard3D({
             {/* Locker Bag Strip */}
             <div>
               <p className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#4E5B55]">
-                The Locker Bag
+                The Locker Bag &middot; {card.hometown}
               </p>
               <div className="flex flex-wrap gap-1">
                 {card.lockerBag.map((tool) => (

@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: canonicalUrl("/derby"), lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: canonicalUrl("/gear"), lastModified, changeFrequency: "weekly", priority: 0.85 },
     { url: canonicalUrl("/front-office"), lastModified, changeFrequency: "weekly", priority: 0.85 },
+    { url: canonicalUrl("/sponsors"), lastModified, changeFrequency: "weekly", priority: 0.85 },
     { url: canonicalUrl("/about"), lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: canonicalUrl("/contact"), lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: canonicalUrl("/privacy"), lastModified, changeFrequency: "yearly", priority: 0.4 },

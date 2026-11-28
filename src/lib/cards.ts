@@ -1,4 +1,71 @@
-import type { DerbySponsorTier, SeoGeoCheck, ToolCategory, TradingCard } from "./types";
+import type {
+  BleacherReactionType,
+  DerbySponsorTier,
+  FarmTier,
+  LeagueDivision,
+  RegionalConference,
+  SeoGeoCheck,
+  SponsorPackage,
+  ToolCategory,
+  TradingCard,
+} from "./types";
+
+export const FARM_TIERS: FarmTier[] = [
+  "Rookie Ball",
+  "Single-A",
+  "Double-A",
+  "Triple-A",
+  "The Bigs",
+];
+
+export const LEAGUE_DIVISIONS: LeagueDivision[] = [
+  "Enterprise and B2B SaaS",
+  "AI Agents and Dev Tools",
+  "Native Mac and Mobile",
+  "Games and Interactive",
+  "Consumer and Creator",
+  "Commerce and Ops",
+];
+
+export const REGIONAL_CONFERENCES: RegionalConference[] = [
+  "East",
+  "West",
+  "North",
+  "South",
+  "International",
+];
+
+export const BLEACHER_REACTIONS: Array<{
+  id: BleacherReactionType;
+  label: string;
+  shortLabel: string;
+  description: string;
+}> = [
+  {
+    id: "moonshot",
+    label: "Moonshot",
+    shortLabel: "MOONSHOT",
+    description: "Out-of-the-park ambition or standout technical leap.",
+  },
+  {
+    id: "heat",
+    label: "Heat",
+    shortLabel: "HEAT",
+    description: "Blistering ship velocity and lean capital efficiency.",
+  },
+  {
+    id: "gold_glove",
+    label: "Gold Glove",
+    shortLabel: "GOLD GLOVE",
+    description: "Clean security headers, tests, and zero-error craft.",
+  },
+  {
+    id: "error",
+    label: "Error",
+    shortLabel: "ERROR",
+    description: "Spotted a real watch item, bug, or Bear Case gap.",
+  },
+];
 
 export const TOOL_CATEGORY_MAP: Record<string, ToolCategory> = {
   "Next.js 16": "Framework",
@@ -27,19 +94,53 @@ export function inferToolCategory(tool: string): ToolCategory {
     return TOOL_CATEGORY_MAP[tool];
   }
   const lower = tool.toLowerCase();
-  if (lower.includes("next") || lower.includes("react") || lower.includes("svelte") || lower.includes("astro") || lower.includes("vue") || lower.includes("tailwind")) {
+  if (
+    lower.includes("next") ||
+    lower.includes("react") ||
+    lower.includes("svelte") ||
+    lower.includes("astro") ||
+    lower.includes("vue") ||
+    lower.includes("tailwind")
+  ) {
     return "Framework";
   }
-  if (lower.includes("supa") || lower.includes("postgres") || lower.includes("sql") || lower.includes("redis") || lower.includes("mongo") || lower.includes("neon") || lower.includes("clerk") || lower.includes("auth")) {
+  if (
+    lower.includes("supa") ||
+    lower.includes("postgres") ||
+    lower.includes("sql") ||
+    lower.includes("redis") ||
+    lower.includes("mongo") ||
+    lower.includes("neon") ||
+    lower.includes("clerk") ||
+    lower.includes("auth")
+  ) {
     return "Database & Auth";
   }
-  if (lower.includes("gemini") || lower.includes("veo") || lower.includes("claude") || lower.includes("openai") || lower.includes("ocr") || lower.includes("ai") || lower.includes("llm")) {
+  if (
+    lower.includes("gemini") ||
+    lower.includes("veo") ||
+    lower.includes("claude") ||
+    lower.includes("openai") ||
+    lower.includes("ocr") ||
+    lower.includes("ai") ||
+    lower.includes("llm")
+  ) {
     return "AI & Media";
   }
-  if (lower.includes("stripe") || lower.includes("resend") || lower.includes("twilio") || lower.includes("postmark")) {
+  if (
+    lower.includes("stripe") ||
+    lower.includes("resend") ||
+    lower.includes("twilio") ||
+    lower.includes("postmark")
+  ) {
     return "Payments & Comms";
   }
-  if (lower.includes("swift") || lower.includes("kit") || lower.includes("macos") || lower.includes("metal")) {
+  if (
+    lower.includes("swift") ||
+    lower.includes("kit") ||
+    lower.includes("macos") ||
+    lower.includes("metal")
+  ) {
     return "Native macOS";
   }
   return "Infrastructure";
@@ -54,8 +155,8 @@ function build30ChecksForWebCard(
   return [
     { checkNumber: 1, id: "canon_https_redirect", track: "seo", pillar: "Canonicalization", title: "HTTP to HTTPS Redirect Enforcement", status: "pass", severity: "high", evidence: `http://${domain}/ redirects via permanent HTTP 308 to https://${domain}/.` },
     { checkNumber: 2, id: "canon_host_subpath", track: "seo", pillar: "Canonicalization", title: "Apex vs WWW Sub-Path Canonicalization", status: "pass", severity: "high", evidence: `https://www.${domain} forwards sub-paths cleanly to https://${domain}.` },
-    { checkNumber: 3, id: "canon_trailing_slash", track: "seo", pillar: "Canonicalization", title: "Trailing-Slash URL Convention", status: "pass", severity: "medium", evidence: `Single trailing-slash convention enforced cleanly in 1 redirect hop.` },
-    { checkNumber: 4, id: "canon_uppercase_path", track: "seo", pillar: "Canonicalization", title: "Uppercase Path Case Normalization", status: "pass", severity: "low", evidence: `Case-variant probes return consistent 404/canonical responses without duplicate indexing.` },
+    { checkNumber: 3, id: "canon_trailing_slash", track: "seo", pillar: "Canonicalization", title: "Trailing-Slash URL Convention", status: "pass", severity: "medium", evidence: "Single trailing-slash convention enforced cleanly in 1 redirect hop." },
+    { checkNumber: 4, id: "canon_uppercase_path", track: "seo", pillar: "Canonicalization", title: "Uppercase Path Case Normalization", status: "pass", severity: "low", evidence: "Case-variant probes return consistent 404/canonical responses without duplicate indexing." },
     { checkNumber: 5, id: "sec_hsts_preload", track: "seo", pillar: "Security Headers", title: "HSTS with includeSubDomains & Preload", status: "pass", severity: "medium", evidence: "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload active." },
     { checkNumber: 6, id: "sec_csp", track: "seo", pillar: "Security Headers", title: "Content-Security-Policy (CSP) Header", status: "pass", severity: "medium", evidence: "Strict Content-Security-Policy response header verified on HTML routes." },
     { checkNumber: 7, id: "sec_xcto_xfo_referrer", track: "seo", pillar: "Security Headers", title: "X-Content-Type-Options, X-Frame-Options & Referrer-Policy", status: "pass", severity: "low", evidence: "XCTO=nosniff, XFO/frame-ancestors active, Referrer-Policy=strict-origin-when-cross-origin." },
@@ -108,6 +209,11 @@ export const SERIES_1_CARDS: TradingCard[] = [
     studio: "Yellow Brick Foundry",
     archetype: "Two-Way Soloist",
     category: "B2B SaaS",
+    division: "Enterprise and B2B SaaS",
+    conference: "South",
+    hometown: "McKinney, TX",
+    stageMilestone: "production_launch",
+    farmTier: "Double-A",
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "BP",
@@ -175,6 +281,21 @@ export const SERIES_1_CARDS: TradingCard[] = [
       "Organization, WebSite, SoftwareApplication, VideoObject",
       "34.2 KB"
     ),
+    bleachers: {
+      reactions: { moonshot: 14, heat: 19, gold_glove: 23, error: 2 },
+      comments: [
+        {
+          id: "bl-001-official",
+          cardSlug: "beebopaloola",
+          author: "League Desk",
+          handle: "@buntlessdesk",
+          reaction: "gold_glove",
+          body: "Verified 30/30 live scan and 86/86 passing suite earn Double-A Silver Foil on Day 1. First verified paid B2B conversions unlock Triple-A Gold Foil.",
+          createdAt: "2026-11-28T14:00:00Z",
+          isOfficialNote: true,
+        },
+      ],
+    },
     frontOffice: {
       twoWayBuilder: true,
       soloFounder: true,
@@ -196,6 +317,11 @@ export const SERIES_1_CARDS: TradingCard[] = [
     studio: "Yellow Brick Foundry",
     archetype: "Two-Way Soloist",
     category: "Venture Foundry",
+    division: "AI Agents and Dev Tools",
+    conference: "South",
+    hometown: "McKinney, TX",
+    stageMilestone: "production_launch",
+    farmTier: "Double-A",
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "YB",
@@ -255,6 +381,21 @@ export const SERIES_1_CARDS: TradingCard[] = [
       "Organization, WebSite, ProfessionalService, ItemList",
       "28.4 KB"
     ),
+    bleachers: {
+      reactions: { moonshot: 11, heat: 22, gold_glove: 16, error: 1 },
+      comments: [
+        {
+          id: "bl-002-official",
+          cardSlug: "yellow-brick-foundry",
+          author: "League Desk",
+          handle: "@buntlessdesk",
+          reaction: "heat",
+          body: "99 Efficiency grade under $25 burn anchors the South Conference McKinney, TX studio roster in Double-A.",
+          createdAt: "2026-11-28T14:05:00Z",
+          isOfficialNote: true,
+        },
+      ],
+    },
     frontOffice: {
       twoWayBuilder: true,
       soloFounder: true,
@@ -276,6 +417,11 @@ export const SERIES_1_CARDS: TradingCard[] = [
     studio: "Yellow Brick Foundry",
     archetype: "Two-Way Soloist",
     category: "macOS Utility",
+    division: "Native Mac and Mobile",
+    conference: "South",
+    hometown: "McKinney, TX",
+    stageMilestone: "verified_build",
+    farmTier: "Single-A",
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "BS",
@@ -330,6 +476,21 @@ export const SERIES_1_CARDS: TradingCard[] = [
       },
     ],
     seoGeoChecks: buildNativeMacOsChecks("BrickShot v2.0", "16/16"),
+    bleachers: {
+      reactions: { moonshot: 6, heat: 12, gold_glove: 14, error: 3 },
+      comments: [
+        {
+          id: "bl-003-official",
+          cardSlug: "brickshot-v2",
+          author: "League Desk",
+          handle: "@buntlessdesk",
+          reaction: "gold_glove",
+          body: "16/16 Swift tests passing at $0 burn earns Single-A Classic Green. Public notarized DMG release is the call-up trigger to Double-A.",
+          createdAt: "2026-11-28T14:10:00Z",
+          isOfficialNote: true,
+        },
+      ],
+    },
     frontOffice: {
       twoWayBuilder: true,
       soloFounder: true,
@@ -351,6 +512,11 @@ export const SERIES_1_CARDS: TradingCard[] = [
     studio: "Yellow Brick Foundry",
     archetype: "Two-Way Soloist",
     category: "macOS Utility",
+    division: "Native Mac and Mobile",
+    conference: "South",
+    hometown: "McKinney, TX",
+    stageMilestone: "verified_build",
+    farmTier: "Single-A",
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "BPDF",
@@ -405,6 +571,21 @@ export const SERIES_1_CARDS: TradingCard[] = [
       },
     ],
     seoGeoChecks: buildNativeMacOsChecks("BrickPDF v1.0", "12/12"),
+    bleachers: {
+      reactions: { moonshot: 5, heat: 10, gold_glove: 13, error: 3 },
+      comments: [
+        {
+          id: "bl-004-official",
+          cardSlug: "brickpdf-v1",
+          author: "League Desk",
+          handle: "@buntlessdesk",
+          reaction: "gold_glove",
+          body: "Offline-first CryptoKit + PDFKit redaction with 12/12 passing tests lands in Single-A under Native Mac and Mobile.",
+          createdAt: "2026-11-28T14:12:00Z",
+          isOfficialNote: true,
+        },
+      ],
+    },
     frontOffice: {
       twoWayBuilder: true,
       soloFounder: true,
@@ -459,7 +640,8 @@ export const DERBY_SPONSOR_TIERS: DerbySponsorTier[] = [
     placement: "Featured Banner on Scoreboard & Derby Arena",
     priceLabel: "$2,500 / Derby",
     slotsAvailable: 4,
-    tagline: "Put your developer tool on the Green Wall where 48-hour builders pick their stack.",
+    tagline:
+      "Put your developer tool on the Green Wall where 48-hour builders pick their stack.",
     perks: [
       "Permanent Locker Bag badge credit & verified benchmark tracking across Derby entrants",
       "Named Best-Built-With-Your-Tool side prize in The Slugfest",
@@ -472,7 +654,8 @@ export const DERBY_SPONSOR_TIERS: DerbySponsorTier[] = [
     placement: "Top Mechanical Scoreboard Strip & Official Card Seal",
     priceLabel: "$7,500 / Derby",
     slotsAvailable: 1,
-    tagline: "Own the inaugural mechanical scoreboard strip and co-present Derby #1: The 48-Hour Slugfest.",
+    tagline:
+      "Own the inaugural mechanical scoreboard strip and co-present Derby #1: The 48-Hour Slugfest.",
     perks: [
       "Exclusive title credit on Derby #1 Scoreboard Strip and all printed Rookie Cards",
       "Direct Front Office early access to top 90+ Overall builders before public demo day",
@@ -485,7 +668,8 @@ export const DERBY_SPONSOR_TIERS: DerbySponsorTier[] = [
     placement: "Builder Starter Kit & Locker Room Leaderboard",
     priceLabel: "$1,000 + Builder Credits",
     slotsAvailable: 6,
-    tagline: "Equip soloists and small teams with free API, hosting, or database credits for the 48-hour sprint.",
+    tagline:
+      "Equip soloists and small teams with free API, hosting, or database credits for the 48-hour sprint.",
     perks: [
       "Distributed directly to verified Derby #1 builders prior to opening pitch",
       "Automatic inclusion in Locker Room adoption & score efficiency analytics",
@@ -494,35 +678,123 @@ export const DERBY_SPONSOR_TIERS: DerbySponsorTier[] = [
   },
 ];
 
+export const SPONSOR_PACKAGES: SponsorPackage[] = [
+  {
+    id: "outfield-wall-billboards",
+    name: "Outfield Wall Billboards",
+    placement: "Homepage Painted Fenway Wall & Card Dossier Footers",
+    cadence: "Quarterly / Per Season",
+    priceLabel: "$2,500 / quarter",
+    slotsLabel: "4 Open Wall Plaques",
+    tagline:
+      "Classic hand-painted vintage signage right on the Outfield Wall where builders, scouts, and founders check daily standings.",
+    deliverables: [
+      "Permanent daylight painted plaque on the Homepage Outfield Wall alongside Yellow Brick Foundry & Beebopaloola",
+      "Clean editorial link with zero tracking pixels or noisy ad scripts",
+      "Indexed mention in /llms.txt and /llms-full.txt official season sponsor ledger",
+    ],
+  },
+  {
+    id: "derby-naming-rights",
+    name: "Derby Naming Rights",
+    placement: "Headline Credit Across /derby, Pitch Clock & Rookie Cards",
+    cadence: "Per 48-Hour Derby Sprint",
+    priceLabel: "$7,500 / Derby",
+    slotsLabel: "1 Exclusive Title Slot",
+    featured: true,
+    tagline:
+      "Co-present Derby #1: The 48-Hour Slugfest across the mechanical scoreboard strip, Pick Em bracket, and every minted Rookie Card.",
+    deliverables: [
+      "Title lockup on the mechanical Outfield Scoreboard strip and /derby Arena",
+      "Custom Best-Built-With award inside The Slugfest and Called Your Shot Pick Em badge credit",
+      "Pre-demo-day Front Office scouting brief on top 90+ Overall entrants",
+    ],
+  },
+  {
+    id: "official-gear-partner",
+    name: "Official Gear Partner",
+    placement: "The Locker Room (/gear) & Stack Badges",
+    cadence: "Per Season",
+    priceLabel: "$3,500 / season",
+    slotsLabel: "3 Category Exclusives",
+    tagline:
+      "Own your infrastructure, database, or AI category inside The Locker Room leaderboard where builders compare real Build Scores.",
+    deliverables: [
+      "Official Category Gear Partner plaque on /gear (Framework, Database, AI & Media, or Hosting)",
+      "Optional builder credit drop distributed to verified Derby entrants",
+      "Quarterly Moneyball stack performance dossier comparing avg Ship & Efficiency scores",
+    ],
+  },
+  {
+    id: "front-office-presenting",
+    name: "Front Office Presenting Sponsor",
+    placement: "The Front Office (/front-office) VC & Talent Index",
+    cadence: "Per Season",
+    priceLabel: "$5,000 / season",
+    slotsLabel: "1 Exclusive Presenting Partner",
+    tagline:
+      "Align your seed fund, venture studio, or recruiting desk with the Moneyball talent index for Two-Way Soloists under $500 burn.",
+    deliverables: [
+      "Presenting partner credit at the top of /front-office Moneyball filter board",
+      "First-look digest whenever a verified builder breaks 90+ Overall or promotes to Double-A / Triple-A",
+      "Direct warm intro routing through Yellow Brick Foundry Front Office",
+    ],
+  },
+  {
+    id: "series-pack-sponsor",
+    name: "Series Pack Sponsor",
+    placement: "Series 1 / Series 2 Collector Card Backs & PNG Exports",
+    cadence: "Per Trading Card Series",
+    priceLabel: "$4,000 / series",
+    slotsLabel: "2 Co-Sponsor Slots",
+    tagline:
+      "Stamp your mark onto every collector trading card printed in a Buntless Series — including every shared 1080×1440 PNG card export.",
+    deliverables: [
+      "Vintage colophon credit on the Series Pack wrapper & shared PNG card footer",
+      "Featured spotlight in the Series launch recap distributed across X and founder newsletters",
+      "Complimentary Outfield Wall plaque for the duration of the Series",
+    ],
+  },
+];
+
 export const GUIDE_RUBRIC = [
   {
     tool: "Ship",
     weight: "20%",
-    summary: "Execution depth, live working product proof, automated test coverage, and architectural polish.",
-    signals: "Live HTTP 200 app or runnable binary, passing test suite count, zero broken core flows.",
+    summary:
+      "Execution depth, live working product proof, automated test coverage, and architectural polish.",
+    signals:
+      "Live HTTP 200 app or runnable binary, passing test suite count, zero broken core flows.",
   },
   {
     tool: "Market Fit",
     weight: "20%",
-    summary: "Clarity of buyer pain, pricing coherence, distribution wedge, and early customer pull.",
-    signals: "Defined target customer, verifiable monetization path, honest stage transparency.",
+    summary:
+      "Clarity of buyer pain, pricing coherence, distribution wedge, and early customer pull.",
+    signals:
+      "Defined target customer, verifiable monetization path, honest stage transparency.",
   },
   {
     tool: "Reach",
     weight: "20%",
-    summary: "Machine-readability and organic discoverability across traditional search and AI answer engines.",
-    signals: "Live 30-check Beebopaloola SEO & GEO scan (/llms.txt, JSON-LD @graph, headers, sitemaps).",
+    summary:
+      "Machine-readability and organic discoverability across traditional search and AI answer engines.",
+    signals:
+      "Live 30-check Beebopaloola SEO & GEO scan (/llms.txt, JSON-LD @graph, headers, sitemaps).",
   },
   {
     tool: "Stage",
     weight: "20%",
-    summary: "Production readiness, security posture, legal/trust pages, and release distribution completeness.",
-    signals: "CSP/HSTS headers, RLS/auth hygiene, E-E-A-T trust pages, signed installers or billing live.",
+    summary:
+      "Production readiness, security posture, legal/trust pages, and release distribution completeness.",
+    signals:
+      "CSP/HSTS headers, RLS/auth hygiene, E-E-A-T trust pages, signed installers or billing live.",
   },
   {
     tool: "Efficiency",
     weight: "20%",
-    summary: "Output per dollar and per builder-hour — celebrating lean Moneyball craft over bloated burn.",
+    summary:
+      "Output per dollar and per builder-hour — celebrating lean Moneyball craft over bloated burn.",
     signals: "Headcount, hours logged, days to ship, and verified total cash burn.",
   },
 ];

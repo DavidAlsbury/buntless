@@ -1,4 +1,4 @@
-import { SERIES_1_CARDS } from "./cards";
+import { SERIES_1_CARDS, SPONSOR_PACKAGES } from "./cards";
 import { computeLockerRoomStats } from "./scoring";
 import {
   canonicalUrl,
@@ -9,6 +9,7 @@ import {
   SEASON_LABEL,
   SITE_NAME,
   SITE_TAGLINE,
+  SPONSOR_BOOKING_URL,
   STUDIO_NAME,
 } from "./site";
 import type { TradingCard } from "./types";
@@ -51,7 +52,7 @@ export function buildOrganizationNodes() {
       url: siteUrl,
       creator: { "@id": `${siteUrl}/#organization` },
       description:
-        "Vintage-ballpark verified startup and builder ranking league featuring flippable 5-Tool trading cards, 48-hour build sprints, Locker Room stack leaderboards, and Front Office VC discovery.",
+        "Vintage-ballpark verified startup and builder ranking league featuring a 5-tier Farm System, 6 Divisions, 5 Regional Conferences, flippable 5-Tool trading cards, The Bleachers banter, 48-hour build sprints, Locker Room stack leaderboards, and Front Office VC discovery.",
       offers: {
         "@type": "Offer",
         price: "0",
@@ -94,7 +95,7 @@ export function buildHomeGraph() {
     pathname: "/",
     title: `${SITE_NAME} — Verified Startup & Builder Ranking League`,
     description:
-      "Vintage-ballpark verified startup and builder ranking league with flippable 5-Tool collector cards, live 30-check SEO & GEO grades, 48-hour build sprints, and Moneyball VC discovery.",
+      "Vintage-ballpark verified startup and builder ranking league with 5-tier Farm System collector cards, 6 Divisions, 5 Regional Conferences, live 30-check SEO & GEO grades, 48-hour build sprints, and Moneyball VC discovery.",
     extraNodes: [
       {
         "@type": "ItemList",
@@ -104,7 +105,7 @@ export function buildHomeGraph() {
         itemListElement: SERIES_1_CARDS.map((card, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          name: `${card.name} (#${card.cardNumber})`,
+          name: `${card.name} (#${card.cardNumber} — ${card.farmTier})`,
           url: canonicalUrl(`/cards/${card.slug}`),
         })),
       },
@@ -117,14 +118,14 @@ export function buildCardGraph(card: TradingCard) {
   return buildPageGraph({
     pathname: `/cards/${card.slug}`,
     title: `${card.name} (#${card.cardNumber}) — Buntless Verified Card Dossier`,
-    description: `${card.name} by ${card.builder}: Overall ${card.grades.overall}/100 (Ship ${card.grades.ship}, Market Fit ${card.grades.marketFit}, Reach ${card.grades.reach}, Stage ${card.grades.stage}, Efficiency ${card.grades.efficiency}).`,
+    description: `${card.name} (${card.farmTier}, ${card.division}, ${card.conference} Conference — ${card.hometown}): Overall ${card.grades.overall}/100.`,
     extraNodes: [
       {
         "@type": "SoftwareApplication",
         "@id": `${url}#software`,
         name: card.name,
         description: card.evaluatorSummary,
-        applicationCategory: card.category,
+        applicationCategory: card.division,
         operatingSystem:
           card.platformType === "Native macOS App" ? "macOS" : "Web",
         url: card.liveUrl ?? url,
@@ -150,7 +151,7 @@ export function buildDerbyGraph() {
     pathname: "/derby",
     title: `${DERBY_NAME} — Buntless Timed Build Arena`,
     description:
-      "Compete in 48-hour live production build sprints on the Pitch Clock. Verified URLs, disclosed Locker Bags, automated 30-check SEO/GEO grading, and permanent Rookie Cards.",
+      "Compete in 48-hour live production build sprints on the Pitch Clock and enter the free play-money Called Your Shot Pick Em bracket.",
     extraNodes: [
       {
         "@type": "Event",
@@ -193,6 +194,31 @@ export function buildGearGraph() {
           "Verified Card Count",
         ],
         keywords: stats.slice(0, 8).map((s) => s.tool),
+      },
+    ],
+  });
+}
+
+export function buildSponsorsGraph() {
+  const url = canonicalUrl("/sponsors");
+  return buildPageGraph({
+    pathname: "/sponsors",
+    title: "Own the Outfield Wall — Buntless Sponsorships",
+    description:
+      "Sponsorship inventory for Buntless Inaugural Season 2026 including Outfield Wall Billboards, Derby Naming Rights, Official Gear Partner, Front Office Presenting Sponsor, and Series Pack Sponsor.",
+    extraNodes: [
+      {
+        "@type": "OfferCatalog",
+        "@id": `${url}#sponsor-catalog`,
+        name: "Buntless Inaugural Season 2026 Sponsorship Tiers",
+        url,
+        itemListElement: SPONSOR_PACKAGES.map((pkg, idx) => ({
+          "@type": "Offer",
+          position: idx + 1,
+          name: pkg.name,
+          description: pkg.tagline,
+          url: SPONSOR_BOOKING_URL,
+        })),
       },
     ],
   });

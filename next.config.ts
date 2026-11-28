@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+const CANONICAL_ORIGIN = (
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://buntless.com"
+).replace(/\/+$/, "");
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -13,10 +17,6 @@ const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
-
-const CANONICAL_ORIGIN = (
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://buntless.vercel.app"
-).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   trailingSlash: false,

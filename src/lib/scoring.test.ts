@@ -1,16 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { SERIES_1_CARDS } from "./cards";
 import {
+  FARM_TIERS,
+  LEAGUE_DIVISIONS,
+  REGIONAL_CONFERENCES,
+  SERIES_1_CARDS,
+  SPONSOR_PACKAGES,
+} from "./cards";
+import {
+  calculateFarmTier,
   calculateOverallScore,
   clampScore,
   computeLockerRoomStats,
   estimateRookieCard,
   filterFrontOfficeCards,
+  getFarmTierVisual,
   getGradeTier,
   sortLeagueLeaders,
 } from "./scoring";
+import { SPONSOR_BOOKING_URL } from "./site";
 import type { LiveScanResult } from "./types";
 
 function collectSourceFiles(dir: string): string[] {
@@ -20,26 +29,81 @@ function collectSourceFiles(dir: string): string[] {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...collectSourceFiles(full));
-    } else if (/\.(ts|tsx|css)$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+    } else if (
+      /\.(ts|tsx|css)$/.test(entry.name) &&
+      !entry.name.endsWith(".test.ts")
+    ) {
       results.push(full);
     }
   }
   return results;
 }
 
-describe("Buntless 5-Tool Scoring Engine", () => {
-  it("matches exact verified Overall scores across all 4 Series 1 cards", () => {
+describe("Buntless 5-Tool Scoring Engine & Farm System", () => {
+  it("matches exact verified Overall scores and automatic Farm Tiers across all 4 Series 1 cards", () => {
     expect(SERIES_1_CARDS).toHaveLength(4);
     for (const card of SERIES_1_CARDS) {
-      const computed = calculateOverallScore({
+      const computedOverall = calculateOverallScore({
         ship: card.grades.ship,
         marketFit: card.grades.marketFit,
         reach: card.grades.reach,
         stage: card.grades.stage,
         efficiency: card.grades.efficiency,
       });
-      expect(computed).toBe(card.grades.overall);
+      expect(computedOverall).toBe(card.grades.overall);
+      expect(calculateFarmTier(card.grades.overall, card.stageMilestone)).toBe(
+        card.farmTier
+      );
+      expect(card.conference).toBe("South");
+      expect(card.hometown).toBe("McKinney, TX");
     }
+
+    const bySlug = Object.fromEntries(SERIES_1_CARDS.map((c) => [c.slug, c]));
+    expect(bySlug["beebopaloola"].farmTier).toBe("Double-A");
+    expect(bySlug["yellow-brick-foundry"].farmTier).toBe("Double-A");
+    expect(bySlug["brickshot-v2"].farmTier).toBe("Single-A");
+    expect(bySlug["brickshot-v2"].division).toBe("Native Mac and Mobile");
+    expect(bySlug["brickpdf-v1"].farmTier).toBe("Single-A");
+    expect(bySlug["brickpdf-v1"].division).toBe("Native Mac and Mobile");
+  });
+
+  it("calculates all 5 Farm System tiers accurately with distinct visual border classes", () => {
+    expect(FARM_TIERS).toEqual([
+      "Rookie Ball",
+      "Single-A",
+      "Double-A",
+      "Triple-A",
+      "The Bigs",
+    ]);
+
+    expect(calculateFarmTier(74, "prototype")).toBe("Rookie Ball");
+    expect(calculateFarmTier(86, "verified_build")).toBe("Single-A");
+    expect(calculateFarmTier(95, "production_launch")).toBe("Double-A");
+    expect(calculateFarmTier(93, "paid_revenue")).toBe("Triple-A");
+    expect(calculateFarmTier(96, "scaled_revenue")).toBe("The Bigs");
+
+    const borderClasses = new Set(
+      FARM_TIERS.map((t) => getFarmTierVisual(t).outerBorderClass)
+    );
+    expect(borderClasses.size).toBe(5);
+  });
+
+  it("defines all 6 Divisions and 5 Regional Conferences", () => {
+    expect(LEAGUE_DIVISIONS).toEqual([
+      "Enterprise and B2B SaaS",
+      "AI Agents and Dev Tools",
+      "Native Mac and Mobile",
+      "Games and Interactive",
+      "Consumer and Creator",
+      "Commerce and Ops",
+    ]);
+    expect(REGIONAL_CONFERENCES).toEqual([
+      "East",
+      "West",
+      "North",
+      "South",
+      "International",
+    ]);
   });
 
   it("clamps invalid and out-of-range scores safely to 0-100", () => {
@@ -71,47 +135,68 @@ describe("Buntless 5-Tool Scoring Engine", () => {
   it("computes dynamic Locker Room leaderboard stats from all listed cards", () => {
     const stats = computeLockerRoomStats(SERIES_1_CARDS);
     const nextjs = stats.find((s) => s.tool === "Next.js 16");
-    expect(nextjs).toBeDefined();
     expect(nextjs?.cardCount).toBe(2);
     expect(nextjs?.avgOverall).toBe(95);
 
     const swift = stats.find((s) => s.tool === "Swift");
-    expect(swift).toBeDefined();
     expect(swift?.cardCount).toBe(2);
     expect(swift?.avgOverall).toBe(87);
 
-    // Top-ranked tools should be sorted descending by avgOverall
     for (let i = 1; i < stats.length; i++) {
-      expect(stats[i - 1].avgOverall).toBeGreaterThanOrEqual(stats[i].avgOverall);
+      expect(stats[i - 1].avgOverall).toBeGreaterThanOrEqual(
+        stats[i].avgOverall
+      );
     }
   });
 
-  it("filters Front Office roster across all Moneyball toggles", () => {
-    const ninetyPlus = filterFrontOfficeCards(SERIES_1_CARDS, {
+  it("filters Front Office roster across Moneyball toggles, Farm Tier, Division, and Conference", () => {
+    const doubleA = filterFrontOfficeCards(SERIES_1_CARDS, {
       twoWayBuilders: true,
       soloFounders: true,
       under500Burn: true,
       ninetyPlusOverall: true,
       openToSeedOrAcquisition: true,
+      farmTier: "Double-A",
+      division: "All",
+      conference: "South",
       query: "",
     });
-    expect(ninetyPlus.map((c) => c.slug)).toEqual([
+    expect(doubleA.map((c) => c.slug)).toEqual([
       "beebopaloola",
       "yellow-brick-foundry",
     ]);
 
-    const swiftOnly = filterFrontOfficeCards(SERIES_1_CARDS, {
+    const nativeMacSingleA = filterFrontOfficeCards(SERIES_1_CARDS, {
       twoWayBuilders: false,
       soloFounders: false,
       under500Burn: false,
       ninetyPlusOverall: false,
       openToSeedOrAcquisition: false,
-      query: "CryptoKit",
+      farmTier: "Single-A",
+      division: "Native Mac and Mobile",
+      conference: "South",
+      query: "",
     });
-    expect(swiftOnly.map((c) => c.slug)).toEqual(["brickpdf-v1"]);
+    expect(nativeMacSingleA.map((c) => c.slug)).toEqual([
+      "brickshot-v2",
+      "brickpdf-v1",
+    ]);
+
+    const eastConference = filterFrontOfficeCards(SERIES_1_CARDS, {
+      twoWayBuilders: false,
+      soloFounders: false,
+      under500Burn: false,
+      ninetyPlusOverall: false,
+      openToSeedOrAcquisition: false,
+      farmTier: "All",
+      division: "All",
+      conference: "East",
+      query: "",
+    });
+    expect(eastConference).toHaveLength(0);
   });
 
-  it("estimates Rookie Card grades accurately using a live Beebopaloola scan", () => {
+  it("estimates Rookie Card grades and Farm Tier accurately using a live Beebopaloola scan", () => {
     const mockScan: LiveScanResult = {
       ok: true,
       scannedUrl: "https://example.com/",
@@ -133,7 +218,7 @@ describe("Buntless 5-Tool Scoring Engine", () => {
         projectName: "Sandlot Tracker",
         builderName: "Alex Rivera",
         liveUrl: "https://example.com",
-        category: "B2B SaaS",
+        category: "Enterprise and B2B SaaS",
         tagline: "Fast verified telemetry for solo builders shipping weekly.",
         stackTools: ["Next.js 16", "Supabase RLS", "Stripe", "Resend"],
         teamSize: 1,
@@ -147,8 +232,21 @@ describe("Buntless 5-Tool Scoring Engine", () => {
     expect(preview.grades.reach).toBe(98);
     expect(preview.grades.efficiency).toBeGreaterThanOrEqual(95);
     expect(preview.grades.overall).toBeGreaterThanOrEqual(90);
+    expect(preview.farmTier).toBe("Single-A");
     expect(preview.archetype).toBe("Two-Way Soloist");
-    expect(preview.bearCase.length).toBeGreaterThan(20);
+  });
+
+  it("exposes all 5 official sponsorship tiers wired to David's Google Calendar booking URL", () => {
+    expect(SPONSOR_BOOKING_URL).toBe(
+      "https://calendar.app.google/xg5xigjLiMGcQn2X9"
+    );
+    expect(SPONSOR_PACKAGES.map((p) => p.name)).toEqual([
+      "Outfield Wall Billboards",
+      "Derby Naming Rights",
+      "Official Gear Partner",
+      "Front Office Presenting Sponsor",
+      "Series Pack Sponsor",
+    ]);
   });
 });
 
@@ -157,7 +255,8 @@ describe("Buntless Design System & IP Guardrails", () => {
   const files = collectSourceFiles(srcRoot);
 
   it("contains zero dark-blue or navy Tailwind color classes anywhere in src/", () => {
-    const forbiddenColorPattern = /\b(bg|text|border|ring|from|to|via)-(blue|indigo|sky|navy)\b|\bnavy\b/i;
+    const forbiddenColorPattern =
+      /\b(bg|text|border|ring|from|to|via)-(blue|indigo|sky|navy)\b|\bnavy\b/i;
     for (const file of files) {
       const content = fs.readFileSync(file, "utf8");
       expect(content, `Forbidden blue/navy token found in ${file}`).not.toMatch(

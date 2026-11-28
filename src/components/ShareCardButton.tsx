@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Download } from "lucide-react";
-import { getGradeTier } from "@/lib/scoring";
+import { getFarmTierVisual } from "@/lib/scoring";
 import type { TradingCard } from "@/lib/types";
 
 interface ShareCardButtonProps {
@@ -57,43 +57,46 @@ export function ShareCardButton({ card }: ShareCardButtonProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const tier = getGradeTier(card.grades.overall);
+    const farm = getFarmTierVisual(card.farmTier);
 
-    // Outer Chalk Card Margin
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, width, height);
 
-    // Outer Fenway Green Border
-    ctx.strokeStyle = "#1F4E3D";
-    ctx.lineWidth = 18;
+    // Outer Farm Tier Border Accent
+    const borderStroke =
+      card.farmTier === "Double-A"
+        ? "#8B948F"
+        : card.farmTier === "Triple-A"
+          ? "#C9A24B"
+          : card.farmTier === "Rookie Ball"
+            ? "#C9BCA3"
+            : "#1F4E3D";
+    ctx.strokeStyle = borderStroke;
+    ctx.lineWidth = 22;
     ctx.strokeRect(24, 24, width - 48, height - 48);
 
-    // Inner Vintage Cream Cardstock
     ctx.fillStyle = "#FAF6EE";
     ctx.fillRect(46, 46, width - 92, height - 92);
 
-    // Gold Inner Trim
     ctx.strokeStyle = "#C9A24B";
     ctx.lineWidth = 4;
     ctx.strokeRect(58, 58, width - 116, height - 116);
 
-    // Top Fenway Scoreboard Banner
     ctx.fillStyle = "#1F4E3D";
     ctx.fillRect(58, 58, width - 116, 150);
 
     ctx.fillStyle = "#E2C374";
-    ctx.font = "bold 24px monospace";
+    ctx.font = "bold 22px monospace";
     ctx.fillText(
-      `BUNTLESS  •  INAUGURAL SEASON 2026  •  CARD #${card.cardNumber}`,
+      `BUNTLESS • #${card.cardNumber} • ${card.farmTier.toUpperCase()} (${farm.finishLabel.toUpperCase()})`,
       96,
-      116
+      114
     );
 
     ctx.fillStyle = "#FAF6EE";
     ctx.font = "bold 52px Georgia, serif";
     ctx.fillText(card.name, 96, 180);
 
-    // Gold Foil Overall Seal
     const cx = width - 165;
     const cy = 195;
     const grad = ctx.createLinearGradient(cx - 75, cy - 75, cx + 75, cy + 75);
@@ -116,11 +119,10 @@ export function ShareCardButton({ card }: ShareCardButtonProps) {
     ctx.fillText(String(card.grades.overall), cx, cy + 34);
     ctx.textAlign = "left";
 
-    // Subtitle & Builder Meta
     ctx.fillStyle = "#C63D2F";
-    ctx.font = "bold 24px monospace";
+    ctx.font = "bold 22px monospace";
     ctx.fillText(
-      `${card.category.toUpperCase()}  •  ${card.archetype.toUpperCase()}  •  ${tier.badge}`,
+      `${card.division.toUpperCase()} • ${card.conference.toUpperCase()} (${card.hometown.toUpperCase()})`,
       96,
       268
     );
@@ -133,7 +135,6 @@ export function ShareCardButton({ card }: ShareCardButtonProps) {
     ctx.font = "24px sans-serif";
     wrapText(ctx, card.subtitle, 96, 356, width - 320, 34, 2);
 
-    // Baseball-Stitch Red Divider
     ctx.strokeStyle = "#C63D2F";
     ctx.lineWidth = 4;
     ctx.setLineDash([14, 10]);
@@ -143,7 +144,6 @@ export function ShareCardButton({ card }: ShareCardButtonProps) {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 5-Tool Grades Panel
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(96, 450, width - 192, 330);
     ctx.strokeStyle = "#DED4C0";
@@ -181,7 +181,6 @@ export function ShareCardButton({ card }: ShareCardButtonProps) {
       ctx.textAlign = "left";
     });
 
-    // Verified Box Score Strip
     const boxY = 810;
     const cols = [
       { label: "TEAM", val: `${card.telemetry.teamSize} Builder` },
@@ -210,7 +209,6 @@ export function ShareCardButton({ card }: ShareCardButtonProps) {
       ctx.fillText(col.val, bx + 18, boxY + 82);
     });
 
-    // The Locker Bag
     ctx.fillStyle = "#1F4E3D";
     ctx.font = "bold 20px monospace";
     ctx.fillText("THE LOCKER BAG", 96, 974);
@@ -218,7 +216,6 @@ export function ShareCardButton({ card }: ShareCardButtonProps) {
     ctx.font = "24px monospace";
     wrapText(ctx, card.lockerBag.join("  •  "), 96, 1014, width - 192, 34, 2);
 
-    // Honest Bear Case Box
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(96, 1085, width - 192, 185);
     ctx.strokeStyle = "#C63D2F";
@@ -233,11 +230,10 @@ export function ShareCardButton({ card }: ShareCardButtonProps) {
     ctx.font = "23px sans-serif";
     wrapText(ctx, card.bearCase, 124, 1168, width - 248, 32, 3);
 
-    // Footer Colophon
     ctx.fillStyle = "#4E5B55";
     ctx.font = "bold 20px monospace";
     ctx.fillText(
-      `buntless.vercel.app/cards/${card.slug}   •   YELLOW BRICK FOUNDRY`,
+      `buntless.com/cards/${card.slug}   •   YELLOW BRICK FOUNDRY`,
       96,
       1336
     );
