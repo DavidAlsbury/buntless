@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertOctagon,
   Award,
@@ -51,6 +51,34 @@ export function BleachersSection({
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Hydrate persisted Supabase reaction counts and comments across page reloads
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/bleachers?cardSlug=${encodeURIComponent(cardSlug)}`, {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            ok?: boolean;
+            reactions?: Record<BleacherReactionType, number>;
+            comments?: BleacherComment[];
+          } | null
+        ) => {
+          if (!active || !data?.ok) return;
+          if (data.reactions) setCounts(data.reactions);
+          if (Array.isArray(data.comments)) setComments(data.comments);
+        }
+      )
+      .catch(() => {
+        // Retain static baseline gracefully if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [cardSlug]);
 
   const handleReact = async (reaction: BleacherReactionType) => {
     if (voted[reaction]) return;

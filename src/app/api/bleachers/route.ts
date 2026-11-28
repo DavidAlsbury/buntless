@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { getCardBySlug } from "@/lib/cards";
+import {
+  loadPersistedBleachers,
+  persistBleacherComment,
+  persistBleacherReaction,
+} from "@/lib/supabase";
 import type { BleacherComment, BleacherReactionType } from "@/lib/types";
 
 const ALLOWED_REACTIONS = new Set<BleacherReactionType>([
@@ -19,6 +24,52 @@ interface BleacherPayload {
 
 function stripTags(value: string): string {
   return value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
+}
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const cardSlug = (searchParams.get("cardSlug") ?? "").trim();
+  const card = getCardBySlug(cardSlug);
+
+  if (!card) {
+    return NextResponse.json(
+      { ok: false, error: "Card not found on the Series 1 roster." },
+      { status: 404 }
+    );
+  }
+
+  const persisted = await loadPersistedBleachers(card.slug);
+
+  const reactions: Record<BleacherReactionType, number> = {
+    moonshot:
+      card.bleachers.reactions.moonshot + persisted.reactionDeltas.moonshot,
+    heat: card.bleachers.reactions.heat + persisted.reactionDeltas.heat,
+    gold_glove:
+      card.bleachers.reactions.gold_glove +
+      persisted.reactionDeltas.gold_glove,
+    error: card.bleachers.reactions.error + persisted.reactionDeltas.error,
+  };
+
+  // Deduplicate persisted comments against baseline official notes
+  const persistedIds = new Set(persisted.comments.map((c) => c.id));
+  const comments: BleacherComment[] = [
+    ...persisted.comments,
+    ...card.bleachers.comments.filter((c) => !persistedIds.has(c.id)),
+  ];
+
+  return NextResponse.json(
+    {
+      ok: true,
+      cardSlug: card.slug,
+      storage: persisted.storage,
+      reactions,
+      comments,
+    },
+    {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    }
+  );
 }
 
 export async function POST(request: Request) {
@@ -61,12 +112,15 @@ export async function POST(request: Request) {
   const action = payload.action === "react" ? "react" : "comment";
 
   if (action === "react") {
+    const dbResult = await persistBleacherReaction(card.slug, reaction);
     return NextResponse.json(
       {
         ok: true,
         action: "react",
         cardSlug: card.slug,
         reaction,
+        storage: dbResult.storage,
+        persisted: dbResult.persisted,
         recordedAt: new Date().toISOString(),
       },
       { status: 200 }
@@ -108,10 +162,14 @@ export async function POST(request: Request) {
     createdAt: new Date().toISOString(),
   };
 
+  const dbResult = await persistBleacherComment(comment);
+
   return NextResponse.json(
     {
       ok: true,
       action: "comment",
+      storage: dbResult.storage,
+      persisted: dbResult.persisted,
       comment,
     },
     { status: 201 }

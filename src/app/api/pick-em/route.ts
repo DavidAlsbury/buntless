@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { SERIES_1_CARDS } from "@/lib/cards";
+import { persistPickEmBracket } from "@/lib/supabase";
 
 const VALID_CONTENDERS = new Set<string>([
   ...SERIES_1_CARDS.map((c) => c.slug),
@@ -72,12 +73,21 @@ export async function POST(request: Request) {
   }
 
   const seed = Math.abs(
-    Array.from(`${predictorName}:${rawPicks.join(",")}`).reduce(
+    Array.from(`${predictorName}:${rawPicks.join(",")}:${Date.now()}`).reduce(
       (acc, ch) => (acc * 33 + ch.charCodeAt(0)) % 9000,
       1000
     )
   );
   const ticketId = `CYS-2026-${String(1000 + (seed % 8999))}`;
+
+  const dbResult = await persistPickEmBracket({
+    ticket_id: ticketId,
+    predictor_name: predictorName,
+    pick_first: rawPicks[0],
+    pick_second: rawPicks[1],
+    pick_third: rawPicks[2],
+    real_money_wagering: false,
+  });
 
   return NextResponse.json(
     {
@@ -87,6 +97,8 @@ export async function POST(request: Request) {
       predictorName,
       picks: rawPicks,
       realMoneyWagering: false,
+      storage: dbResult.storage,
+      persisted: dbResult.persisted,
       lockedAt: new Date().toISOString(),
     },
     { status: 201 }

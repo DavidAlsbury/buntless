@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { LEAGUE_DIVISIONS } from "@/lib/cards";
+import { sendBuntlessAlert } from "@/lib/notify";
+import { persistOwnersBoxLead } from "@/lib/supabase";
 import type { LeagueDivision } from "@/lib/types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,7 +43,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: "Enter your Franchise, Studio, or Fund name (2 to 80 characters).",
+        error:
+          "Enter your Franchise, Studio, or Fund name (2 to 80 characters).",
       },
       { status: 400 }
     );
@@ -78,22 +81,54 @@ export async function POST(request: Request) {
   }
 
   const seed = Math.abs(
-    Array.from(`${franchiseName}:${principalName}:${email}`).reduce(
+    Array.from(`${franchiseName}:${principalName}:${Date.now()}`).reduce(
       (acc, ch) => (acc * 29 + ch.charCodeAt(0)) % 9000,
       1000
     )
   );
   const applicationId = `OWN-2026-${String(1000 + (seed % 8999))}`;
+  const status = "owners_box_review";
+
+  const [dbResult, alertResult] = await Promise.all([
+    persistOwnersBoxLead({
+      application_id: applicationId,
+      franchise_name: franchiseName,
+      principal_name: principalName,
+      email,
+      focus_division: focusDivision,
+      grant_tier: grantTier,
+      thesis,
+      status,
+    }),
+    sendBuntlessAlert({
+      category: "Owner's Box Lead",
+      subject: `[Buntless] Owner's Box Lead: ${franchiseName} (${applicationId})`,
+      headline: `${franchiseName} (${principalName}) applied for The Owner's Box`,
+      replyTo: email,
+      fields: [
+        { label: "Application ID", value: applicationId },
+        { label: "Franchise / Fund", value: franchiseName },
+        { label: "Managing Owner", value: principalName },
+        { label: "Email", value: email },
+        { label: "Focus Division", value: focusDivision },
+        { label: "Grant / Check Tier", value: grantTier },
+        { label: "Mandate / Thesis", value: thesis },
+      ],
+    }),
+  ]);
 
   return NextResponse.json(
     {
       ok: true,
       applicationId,
-      status: "owners_box_review",
+      status,
       franchiseName,
       principalName,
       focusDivision,
       grantTier,
+      storage: dbResult.storage,
+      persisted: dbResult.persisted,
+      alertSent: alertResult.sent,
       submittedAt: new Date().toISOString(),
       message: `Owner's Box Franchise application ${applicationId} logged for ${franchiseName}.`,
     },

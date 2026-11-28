@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { normalizeTargetUrl } from "@/app/api/grade-site/route";
+import { sendBuntlessAlert } from "@/lib/notify";
+import { persistCoachApplication } from "@/lib/supabase";
 import type { CoachingRole } from "@/lib/types";
 
 const ALLOWED_ROLES = new Set<CoachingRole>([
@@ -92,21 +94,51 @@ export async function POST(request: Request) {
   }
 
   const seed = Math.abs(
-    Array.from(`${name}:${email}:${role}`).reduce(
+    Array.from(`${name}:${email}:${Date.now()}`).reduce(
       (acc, ch) => (acc * 37 + ch.charCodeAt(0)) % 9000,
       1000
     )
   );
   const applicationId = `CCH-2026-${String(1000 + (seed % 8999))}`;
+  const status = "coaching_staff_review";
+
+  const [dbResult, alertResult] = await Promise.all([
+    persistCoachApplication({
+      application_id: applicationId,
+      name,
+      email,
+      role,
+      proof_url: proofUrl,
+      bio,
+      status,
+    }),
+    sendBuntlessAlert({
+      category: "Coach Application",
+      subject: `[Buntless] Coach Application: ${name} — ${role} (${applicationId})`,
+      headline: `${name} applied for ${role}`,
+      replyTo: email,
+      fields: [
+        { label: "Application ID", value: applicationId },
+        { label: "Applicant", value: name },
+        { label: "Email", value: email },
+        { label: "Role", value: role },
+        { label: "Proof URL", value: proofUrl ?? "Not provided" },
+        { label: "Track Record", value: bio },
+      ],
+    }),
+  ]);
 
   return NextResponse.json(
     {
       ok: true,
       applicationId,
-      status: "coaching_staff_review",
+      status,
       name,
       role,
       proofUrl,
+      storage: dbResult.storage,
+      persisted: dbResult.persisted,
+      alertSent: alertResult.sent,
       submittedAt: new Date().toISOString(),
       message: `Coaching Staff application ${applicationId} received for ${role}. The Commissioner's desk reviews staff credentials weekly.`,
     },
