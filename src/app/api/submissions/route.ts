@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { normalizeTargetUrl } from "@/app/api/grade-site/route";
+import { FUNDING_STATUSES, OPEN_TO_OPTIONS } from "@/lib/cards";
 import { estimateRookieCard } from "@/lib/scoring";
-import type { LiveScanResult, RookieDraftInput } from "@/lib/types";
+import type {
+  FundingStatus,
+  LiveScanResult,
+  OpenToOption,
+  RookieDraftInput,
+} from "@/lib/types";
 
 interface SubmissionPayload {
   projectName?: unknown;
@@ -10,6 +16,9 @@ interface SubmissionPayload {
   liveUrl?: unknown;
   category?: unknown;
   tagline?: unknown;
+  fundingStatus?: unknown;
+  outsideCapitalRaised?: unknown;
+  openTo?: unknown;
   stackTools?: unknown;
   teamSize?: unknown;
   hoursLogged?: unknown;
@@ -38,7 +47,7 @@ export async function POST(request: Request) {
   const category =
     typeof body.category === "string" && body.category.trim()
       ? body.category.trim()
-      : "B2B SaaS";
+      : "Enterprise and B2B SaaS";
   const tagline =
     typeof body.tagline === "string" ? body.tagline.trim() : "";
 
@@ -78,10 +87,46 @@ export async function POST(request: Request) {
     );
   }
 
-  const teamSize = Math.max(1, Math.min(50, Math.round(Number(body.teamSize ?? 1))));
-  const hoursLogged = Math.max(1, Math.min(5000, Math.round(Number(body.hoursLogged ?? 48))));
-  const daysToShip = Math.max(1, Math.min(365, Math.round(Number(body.daysToShip ?? 7))));
-  const burnUsd = Math.max(0, Math.min(500000, Math.round(Number(body.burnUsd ?? 0))));
+  const fundingRaw =
+    typeof body.fundingStatus === "string" ? body.fundingStatus.trim() : "";
+  const fundingStatus: FundingStatus = FUNDING_STATUSES.includes(
+    fundingRaw as FundingStatus
+  )
+    ? (fundingRaw as FundingStatus)
+    : "Bootstrapped";
+
+  const outsideCapitalRaised =
+    typeof body.outsideCapitalRaised === "string" &&
+    body.outsideCapitalRaised.trim().length > 0
+      ? body.outsideCapitalRaised.replace(/[<>]/g, "").trim().slice(0, 40)
+      : "$0";
+
+  const openToRaw = Array.isArray(body.openTo)
+    ? body.openTo.filter(
+        (v): v is OpenToOption =>
+          typeof v === "string" &&
+          OPEN_TO_OPTIONS.includes(v as OpenToOption)
+      )
+    : [];
+  const openTo: OpenToOption[] =
+    openToRaw.length > 0 ? Array.from(new Set(openToRaw)) : ["Bootstrapping Only"];
+
+  const teamSize = Math.max(
+    1,
+    Math.min(50, Math.round(Number(body.teamSize ?? 1)))
+  );
+  const hoursLogged = Math.max(
+    1,
+    Math.min(5000, Math.round(Number(body.hoursLogged ?? 48)))
+  );
+  const daysToShip = Math.max(
+    1,
+    Math.min(365, Math.round(Number(body.daysToShip ?? 7)))
+  );
+  const burnUsd = Math.max(
+    0,
+    Math.min(500000, Math.round(Number(body.burnUsd ?? 0)))
+  );
 
   const scan =
     body.scanResult &&
@@ -97,6 +142,9 @@ export async function POST(request: Request) {
     liveUrl: normalizedUrl,
     category,
     tagline,
+    fundingStatus,
+    outsideCapitalRaised,
+    openTo,
     stackTools,
     teamSize,
     hoursLogged,
@@ -121,7 +169,7 @@ export async function POST(request: Request) {
       submittedAt: new Date().toISOString(),
       draft,
       preview,
-      message: `${projectName} has been logged in the Inaugural Season 2026 review queue under ticket ${queueId}.`,
+      message: `${projectName} (${fundingStatus}, ${outsideCapitalRaised} raised) has been logged in the Inaugural Season 2026 review queue under ticket ${queueId}.`,
     },
     { status: 201 }
   );

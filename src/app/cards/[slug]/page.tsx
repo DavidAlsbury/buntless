@@ -107,6 +107,9 @@ export default async function CardDossierPage({
           >
             {card.farmTier} &middot; {farm.finishLabel}
           </span>
+          <span className="rounded border border-[#C9A24B] bg-[#FAF6EE] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
+            {card.fundingStatus} &middot; {card.outsideCapitalRaised} Raised
+          </span>
           <span className="rounded bg-[#1F4E3D] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#E2C374]">
             Card #{card.cardNumber}
           </span>
@@ -164,6 +167,19 @@ export default async function CardDossierPage({
                     <strong>{card.conference} Conference</strong> &middot;{" "}
                     {card.hometown}
                   </span>
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="rounded border border-[#1F4E3D]/30 bg-[#FAF6EE] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1F4E3D]">
+                    Funding: {card.fundingStatus} ({card.outsideCapitalRaised} outside capital)
+                  </span>
+                  {card.openTo.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded border border-[#C9A24B] bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#9B7727]"
+                    >
+                      {item}
+                    </span>
+                  ))}
                 </div>
               </div>
 

@@ -4,7 +4,9 @@ import type {
   CoachingRole,
   DerbySponsorTier,
   FarmTier,
+  FundingStatus,
   LeagueDivision,
+  OpenToOption,
   RegionalConference,
   SeoGeoCheck,
   SponsorPackage,
@@ -35,6 +37,21 @@ export const REGIONAL_CONFERENCES: RegionalConference[] = [
   "North",
   "South",
   "International",
+];
+
+export const FUNDING_STATUSES: FundingStatus[] = [
+  "Ramen-Only",
+  "Bootstrapped",
+  "Friends and Family",
+  "Angel or Pre-Seed",
+  "Seed or Higher",
+];
+
+export const OPEN_TO_OPTIONS: OpenToOption[] = [
+  "Open to Funding",
+  "Open to Acquisition",
+  "Seeking Co-Founder",
+  "Bootstrapping Only",
 ];
 
 export const BLEACHER_REACTIONS: Array<{
@@ -220,6 +237,9 @@ export const SERIES_1_CARDS: TradingCard[] = [
     hometown: "McKinney, TX",
     stageMilestone: "production_launch",
     farmTier: "Double-A",
+    fundingStatus: "Bootstrapped",
+    outsideCapitalRaised: "$0",
+    openTo: ["Open to Funding"],
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "BP",
@@ -334,6 +354,9 @@ export const SERIES_1_CARDS: TradingCard[] = [
     hometown: "McKinney, TX",
     stageMilestone: "production_launch",
     farmTier: "Double-A",
+    fundingStatus: "Bootstrapped",
+    outsideCapitalRaised: "$0",
+    openTo: ["Open to Funding"],
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "YB",
@@ -440,6 +463,9 @@ export const SERIES_1_CARDS: TradingCard[] = [
     hometown: "McKinney, TX",
     stageMilestone: "verified_build",
     farmTier: "Single-A",
+    fundingStatus: "Ramen-Only",
+    outsideCapitalRaised: "$0",
+    openTo: ["Open to Acquisition"],
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "BS",
@@ -541,6 +567,9 @@ export const SERIES_1_CARDS: TradingCard[] = [
     hometown: "McKinney, TX",
     stageMilestone: "verified_build",
     farmTier: "Single-A",
+    fundingStatus: "Ramen-Only",
+    outsideCapitalRaised: "$0",
+    openTo: ["Open to Acquisition"],
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "BPDF",
@@ -642,6 +671,9 @@ export const SERIES_1_CARDS: TradingCard[] = [
     hometown: "McKinney, TX",
     stageMilestone: "verified_build",
     farmTier: "Single-A",
+    fundingStatus: "Ramen-Only",
+    outsideCapitalRaised: "$0",
+    openTo: ["Open to Funding", "Bootstrapping Only"],
     season: "Inaugural Season 2026",
     series: "Series 1 Founding",
     cardMonogram: "BTL",

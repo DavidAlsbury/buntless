@@ -68,7 +68,7 @@ describe("/api/grade-site", () => {
 });
 
 describe("/api/submissions", () => {
-  it("queues a valid submission and returns Rookie Card preview", async () => {
+  it("queues a valid submission with Funding Status and returns Rookie Card preview", async () => {
     const req = new Request("https://buntless.com/api/submissions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -78,6 +78,9 @@ describe("/api/submissions", () => {
         liveUrl: "https://example.com",
         category: "AI Agents and Dev Tools",
         tagline: "Zero-config build telemetry for small engineering teams.",
+        fundingStatus: "Ramen-Only",
+        outsideCapitalRaised: "$0",
+        openTo: ["Open to Funding", "Seeking Co-Founder"],
         stackTools: ["Next.js 16", "Vercel", "Gemini"],
         teamSize: 1,
         daysToShip: 4,
@@ -87,9 +90,20 @@ describe("/api/submissions", () => {
     });
     const res = await submissionsPost(req);
     expect(res.status).toBe(201);
-    const data = (await res.json()) as { ok: boolean; queueId: string };
+    const data = (await res.json()) as {
+      ok: boolean;
+      queueId: string;
+      draft: {
+        fundingStatus: string;
+        outsideCapitalRaised: string;
+        openTo: string[];
+      };
+    };
     expect(data.ok).toBe(true);
     expect(data.queueId).toMatch(/^BTL-2026-\d{4}$/);
+    expect(data.draft.fundingStatus).toBe("Ramen-Only");
+    expect(data.draft.outsideCapitalRaised).toBe("$0");
+    expect(data.draft.openTo).toEqual(["Open to Funding", "Seeking Co-Founder"]);
   });
 });
 

@@ -13,11 +13,18 @@ import {
 } from "lucide-react";
 import { BeebopaloolaFixCallout } from "./BeebopaloolaFixCallout";
 import { TradingCard3D } from "./TradingCard3D";
-import { LEAGUE_DIVISIONS, REGIONAL_CONFERENCES } from "@/lib/cards";
+import {
+  FUNDING_STATUSES,
+  LEAGUE_DIVISIONS,
+  OPEN_TO_OPTIONS,
+  REGIONAL_CONFERENCES,
+} from "@/lib/cards";
 import { estimateRookieCard } from "@/lib/scoring";
 import type {
+  FundingStatus,
   LeagueDivision,
   LiveScanResult,
+  OpenToOption,
   RegionalConference,
   TradingCard,
 } from "@/lib/types";
@@ -45,6 +52,10 @@ export function SubmitGraderClient() {
   );
   const [conference, setConference] = useState<RegionalConference>("South");
   const [hometown, setHometown] = useState("McKinney, TX");
+  const [fundingStatus, setFundingStatus] =
+    useState<FundingStatus>("Bootstrapped");
+  const [outsideCapitalRaised, setOutsideCapitalRaised] = useState("$0");
+  const [openTo, setOpenTo] = useState<OpenToOption[]>(["Open to Funding"]);
   const [tagline, setTagline] = useState("");
   const [stackTools, setStackTools] = useState<string[]>([
     "Next.js 16",
@@ -78,6 +89,9 @@ export function SubmitGraderClient() {
           division,
           conference,
           hometown,
+          fundingStatus,
+          outsideCapitalRaised,
+          openTo,
           tagline,
           stackTools,
           teamSize,
@@ -94,6 +108,9 @@ export function SubmitGraderClient() {
       division,
       conference,
       hometown,
+      fundingStatus,
+      outsideCapitalRaised,
+      openTo,
       tagline,
       stackTools,
       teamSize,
@@ -135,6 +152,9 @@ export function SubmitGraderClient() {
       hometown: hometown.trim() || "Sandlot USA",
       stageMilestone: scanResult?.ok ? "verified_build" : "prototype",
       farmTier: rookiePreview.farmTier,
+      fundingStatus,
+      outsideCapitalRaised: outsideCapitalRaised.trim() || "$0",
+      openTo: openTo.length > 0 ? openTo : ["Bootstrapping Only"],
       season: "Inaugural Season 2026",
       series: "Rookie Preview",
       cardMonogram: monogram,
@@ -180,6 +200,9 @@ export function SubmitGraderClient() {
     division,
     conference,
     hometown,
+    fundingStatus,
+    outsideCapitalRaised,
+    openTo,
     teamSize,
     daysToShip,
     hoursLogged,
@@ -199,6 +222,16 @@ export function SubmitGraderClient() {
 
   const removeTool = (tool: string) => {
     setStackTools((prev) => prev.filter((t) => t !== tool));
+  };
+
+  const toggleOpenTo = (option: OpenToOption) => {
+    setOpenTo((prev) =>
+      prev.includes(option)
+        ? prev.length > 1
+          ? prev.filter((item) => item !== option)
+          : prev
+        : [...prev, option]
+    );
   };
 
   const handleRunLiveScan = async () => {
@@ -248,6 +281,9 @@ export function SubmitGraderClient() {
           division,
           conference,
           hometown,
+          fundingStatus,
+          outsideCapitalRaised,
+          openTo,
           tagline,
           stackTools,
           teamSize,
@@ -443,6 +479,73 @@ export function SubmitGraderClient() {
             className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
           />
         </label>
+
+        {/* Funding & Runway Self-Describe Fields */}
+        <div className="space-y-4 rounded-xl border border-[#DED4C0] bg-[#FAF6EE] p-4">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#1F4E3D]">
+            Funding &amp; Runway Self-Describe
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
+                Funding Status
+              </span>
+              <select
+                aria-label="Funding Status"
+                value={fundingStatus}
+                onChange={(e) =>
+                  setFundingStatus(e.target.value as FundingStatus)
+                }
+                className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:outline-none"
+              >
+                {FUNDING_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
+                Outside Capital Raised
+              </span>
+              <input
+                type="text"
+                value={outsideCapitalRaised}
+                onChange={(e) => setOutsideCapitalRaised(e.target.value)}
+                placeholder="$0"
+                className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm font-bold text-[#1C2421] focus:border-[#1F4E3D] focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <div>
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1F4E3D]">
+              What You Are Open To
+            </span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {OPEN_TO_OPTIONS.map((option) => {
+                const active = openTo.includes(option);
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleOpenTo(option)}
+                    className={`min-h-[44px] rounded-md px-3.5 py-2 font-display text-xs font-bold uppercase tracking-wider transition ${
+                      active
+                        ? "bg-[#1F4E3D] text-[#FAF6EE]"
+                        : "border border-[#C9BCA3] bg-[#FFFFFF] text-[#1C2421] hover:border-[#1F4E3D]"
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
 
         {/* Build Telemetry */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -689,9 +792,14 @@ export function SubmitGraderClient() {
                 Click card to flip between front &amp; projected Box Score back
               </p>
             </div>
-            <span className="rounded border border-[#C9A24B] bg-[#FAF6EE] px-2.5 py-1 font-mono text-xs font-bold text-[#9B7727]">
-              {rookiePreview.farmTier}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded border border-[#1F4E3D]/30 bg-[#FAF6EE] px-2 py-1 font-mono text-[11px] font-bold text-[#1F4E3D]">
+                {fundingStatus} ({outsideCapitalRaised.trim() || "$0"})
+              </span>
+              <span className="rounded border border-[#C9A24B] bg-[#FAF6EE] px-2.5 py-1 font-mono text-xs font-bold text-[#9B7727]">
+                {rookiePreview.farmTier}
+              </span>
+            </div>
           </div>
         </div>
 

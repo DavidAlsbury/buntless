@@ -5,7 +5,9 @@ import {
   BALLPARK_AGENT_CREW,
   COACHING_ROLES,
   FARM_TIERS,
+  FUNDING_STATUSES,
   LEAGUE_DIVISIONS,
+  OPEN_TO_OPTIONS,
   REGIONAL_CONFERENCES,
   SERIES_1_CARDS,
   SPONSOR_PACKAGES,
@@ -66,14 +68,36 @@ describe("Buntless 5-Tool Scoring Engine, Card #005 & Farm System", () => {
 
     const bySlug = Object.fromEntries(SERIES_1_CARDS.map((c) => [c.slug, c]));
     expect(bySlug["beebopaloola"].farmTier).toBe("Double-A");
+    expect(bySlug["beebopaloola"].fundingStatus).toBe("Bootstrapped");
     expect(bySlug["yellow-brick-foundry"].farmTier).toBe("Double-A");
+    expect(bySlug["yellow-brick-foundry"].fundingStatus).toBe("Bootstrapped");
     expect(bySlug["brickshot-v2"].farmTier).toBe("Single-A");
     expect(bySlug["brickshot-v2"].division).toBe("Native Mac and Mobile");
+    expect(bySlug["brickshot-v2"].fundingStatus).toBe("Ramen-Only");
     expect(bySlug["brickpdf-v1"].farmTier).toBe("Single-A");
     expect(bySlug["brickpdf-v1"].division).toBe("Native Mac and Mobile");
+    expect(bySlug["brickpdf-v1"].fundingStatus).toBe("Ramen-Only");
 
     // Card #005 Buntless — The Commissioner's Meta Card
     const meta = bySlug["buntless"];
+    expect(meta.fundingStatus).toBe("Ramen-Only");
+    for (const card of SERIES_1_CARDS) {
+      expect(card.outsideCapitalRaised).toBe("$0");
+      expect(card.openTo.length).toBeGreaterThanOrEqual(1);
+    }
+    expect(FUNDING_STATUSES).toEqual([
+      "Ramen-Only",
+      "Bootstrapped",
+      "Friends and Family",
+      "Angel or Pre-Seed",
+      "Seed or Higher",
+    ]);
+    expect(OPEN_TO_OPTIONS).toEqual([
+      "Open to Funding",
+      "Open to Acquisition",
+      "Seeking Co-Founder",
+      "Bootstrapping Only",
+    ]);
     expect(meta.cardNumber).toBe("005");
     expect(meta.liveUrl).toBe("https://buntless.com");
     expect(meta.farmTier).toBe("Single-A");
@@ -225,7 +249,7 @@ describe("Buntless 5-Tool Scoring Engine, Card #005 & Farm System", () => {
     }
   });
 
-  it("filters Front Office roster across Moneyball toggles, Farm Tier, Division, and Conference", () => {
+  it("filters Front Office roster across Moneyball toggles, Farm Tier, Division, Conference, and Funding Status", () => {
     const doubleA = filterFrontOfficeCards(SERIES_1_CARDS, {
       twoWayBuilders: true,
       soloFounders: true,
@@ -235,11 +259,31 @@ describe("Buntless 5-Tool Scoring Engine, Card #005 & Farm System", () => {
       farmTier: "Double-A",
       division: "All",
       conference: "South",
+      fundingStatus: "Bootstrapped",
+      ramenOrBootstrappedOnly: true,
       query: "",
     });
     expect(doubleA.map((c) => c.slug)).toEqual([
       "beebopaloola",
       "yellow-brick-foundry",
+    ]);
+
+    const ramenOnly = filterFrontOfficeCards(SERIES_1_CARDS, {
+      twoWayBuilders: false,
+      soloFounders: false,
+      under500Burn: false,
+      ninetyPlusOverall: false,
+      openToSeedOrAcquisition: false,
+      farmTier: "All",
+      division: "All",
+      conference: "All",
+      fundingStatus: "Ramen-Only",
+      query: "",
+    });
+    expect(ramenOnly.map((c) => c.slug)).toEqual([
+      "brickshot-v2",
+      "brickpdf-v1",
+      "buntless",
     ]);
 
     const consumerCreator = filterFrontOfficeCards(SERIES_1_CARDS, {
@@ -251,6 +295,7 @@ describe("Buntless 5-Tool Scoring Engine, Card #005 & Farm System", () => {
       farmTier: "Single-A",
       division: "Consumer and Creator",
       conference: "South",
+      fundingStatus: "All",
       query: "",
     });
     expect(consumerCreator.map((c) => c.slug)).toEqual(["buntless"]);

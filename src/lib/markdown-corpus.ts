@@ -91,6 +91,7 @@ export function generateLlmsFullTxt(): string {
 - Live URL: ${c.liveUrl ?? "Native macOS Desktop Application"}
 - Builder & Studio: ${c.builder} (${canonicalUrl(`/players/${c.builderSlug}`)}), ${c.studio}
 - Farm System Tier: ${c.farmTier}
+- Funding Status: ${c.fundingStatus} (${c.outsideCapitalRaised} outside capital raised) | Open To: ${c.openTo.join(", ")}
 - Division: ${c.division}
 - Conference & Hometown: ${c.conference} Conference (${c.hometown})
 - 5-Tool Grades (0-100): Overall ${c.grades.overall} | Ship ${c.grades.ship} | Market Fit ${c.grades.marketFit} | Reach ${c.grades.reach} | Stage ${c.grades.stage} | Efficiency ${c.grades.efficiency}

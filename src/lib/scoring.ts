@@ -522,6 +522,19 @@ export function filterFrontOfficeCards(
     ) {
       return false;
     }
+    if (
+      filters.fundingStatus !== "All" &&
+      card.fundingStatus !== filters.fundingStatus
+    ) {
+      return false;
+    }
+    if (
+      filters.ramenOrBootstrappedOnly &&
+      card.fundingStatus !== "Ramen-Only" &&
+      card.fundingStatus !== "Bootstrapped"
+    ) {
+      return false;
+    }
     if (q) {
       const haystack = [
         card.name,
@@ -533,7 +546,9 @@ export function filterFrontOfficeCards(
         card.conference,
         card.hometown,
         card.farmTier,
+        card.fundingStatus,
         card.archetype,
+        ...card.openTo,
         ...card.lockerBag,
       ]
         .join(" ")

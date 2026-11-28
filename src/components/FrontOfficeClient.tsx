@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Filter, MapPin, Search, ShieldAlert } from "lucide-react";
 import {
   FARM_TIERS,
+  FUNDING_STATUSES,
   LEAGUE_DIVISIONS,
   REGIONAL_CONFERENCES,
 } from "@/lib/cards";
@@ -16,6 +17,7 @@ import {
 import type {
   FarmTier,
   FrontOfficeFilters,
+  FundingStatus,
   LeagueDivision,
   RegionalConference,
   TradingCard,
@@ -31,7 +33,8 @@ const TOGGLE_META: Array<{
     | "soloFounders"
     | "under500Burn"
     | "ninetyPlusOverall"
-    | "openToSeedOrAcquisition";
+    | "openToSeedOrAcquisition"
+    | "ramenOrBootstrappedOnly";
   label: string;
   hint: string;
 }> = [
@@ -60,6 +63,11 @@ const TOGGLE_META: Array<{
     label: "Open to Seed or Acquisition",
     hint: "Active deal availability",
   },
+  {
+    key: "ramenOrBootstrappedOnly",
+    label: "Ramen-Only & Bootstrapped",
+    hint: "$0 outside capital builds",
+  },
 ];
 
 export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
@@ -69,9 +77,11 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
     under500Burn: false,
     ninetyPlusOverall: false,
     openToSeedOrAcquisition: false,
+    ramenOrBootstrappedOnly: false,
     farmTier: "All",
     division: "All",
     conference: "All",
+    fundingStatus: "All",
     query: "",
   });
 
@@ -82,6 +92,7 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
       | "under500Burn"
       | "ninetyPlusOverall"
       | "openToSeedOrAcquisition"
+      | "ramenOrBootstrappedOnly"
   ) => {
     setFilters((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -93,9 +104,11 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
       under500Burn: false,
       ninetyPlusOverall: false,
       openToSeedOrAcquisition: false,
+      ramenOrBootstrappedOnly: false,
       farmTier: "All",
       division: "All",
       conference: "All",
+      fundingStatus: "All",
       query: "",
     });
   };
@@ -106,10 +119,11 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
   );
 
   const activeCount =
-    TOGGLE_META.filter((t) => filters[t.key]).length +
+    TOGGLE_META.filter((t) => Boolean(filters[t.key])).length +
     (filters.farmTier !== "All" ? 1 : 0) +
     (filters.division !== "All" ? 1 : 0) +
-    (filters.conference !== "All" ? 1 : 0);
+    (filters.conference !== "All" ? 1 : 0) +
+    (filters.fundingStatus !== "All" ? 1 : 0);
 
   return (
     <div className="space-y-6">
@@ -168,8 +182,8 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
           })}
         </div>
 
-        {/* Farm Tier, Division, and Conference Selectors */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {/* Farm Tier, Division, Conference, and Funding Status Selectors */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block">
             <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4E3D]">
               Farm System Tier
@@ -189,6 +203,30 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
               {FARM_TIERS.map((tier) => (
                 <option key={tier} value={tier}>
                   {tier}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1F4E3D]">
+              Funding Status
+            </span>
+            <select
+              aria-label="Filter Front Office by Funding Status"
+              value={filters.fundingStatus}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  fundingStatus: e.target.value as "All" | FundingStatus,
+                }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[#C9BCA3] bg-[#FAF6EE] px-3 py-2 text-sm text-[#1C2421] focus:border-[#1F4E3D] focus:bg-[#FFFFFF] focus:outline-none"
+            >
+              <option value="All">All Funding Statuses</option>
+              {FUNDING_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {status}
                 </option>
               ))}
             </select>
@@ -279,6 +317,9 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
                         className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${farm.badgeClass}`}
                       >
                         {card.farmTier}
+                      </span>
+                      <span className="rounded border border-[#1F4E3D]/35 bg-[#FAF6EE] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#1F4E3D]">
+                        {card.fundingStatus} &middot; {card.outsideCapitalRaised}
                       </span>
                       <span className="rounded border border-[#C9A24B] bg-[#FAF6EE] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#9B7727]">
                         {card.frontOffice.availabilityLabel}

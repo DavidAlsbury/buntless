@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import {
   FARM_TIERS,
+  FUNDING_STATUSES,
   LEAGUE_DIVISIONS,
   REGIONAL_CONFERENCES,
 } from "@/lib/cards";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/scoring";
 import type {
   FarmTier,
+  FundingStatus,
   LeagueDivision,
   RegionalConference,
   SortMetric,
@@ -42,6 +44,9 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
   const [conference, setConference] = useState<"All" | RegionalConference>(
     "All"
   );
+  const [fundingStatus, setFundingStatus] = useState<"All" | FundingStatus>(
+    "All"
+  );
   const [query, setQuery] = useState<string>("");
 
   const rows = useMemo(() => {
@@ -50,6 +55,8 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
       if (farmTier !== "All" && c.farmTier !== farmTier) return false;
       if (division !== "All" && c.division !== division) return false;
       if (conference !== "All" && c.conference !== conference) return false;
+      if (fundingStatus !== "All" && c.fundingStatus !== fundingStatus)
+        return false;
       if (!q) return true;
       return [
         c.name,
@@ -58,6 +65,7 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
         c.conference,
         c.hometown,
         c.farmTier,
+        c.fundingStatus,
         c.archetype,
         ...c.lockerBag,
       ]
@@ -66,7 +74,7 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
         .includes(q);
     });
     return sortLeagueLeaders(filtered, sortBy, direction);
-  }, [cards, farmTier, division, conference, query, sortBy, direction]);
+  }, [cards, farmTier, division, conference, fundingStatus, query, sortBy, direction]);
 
   const handleSort = (metric: SortMetric) => {
     if (sortBy === metric) {
@@ -81,6 +89,7 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
     farmTier !== "All" ||
     division !== "All" ||
     conference !== "All" ||
+    fundingStatus !== "All" ||
     query.trim().length > 0;
 
   return (
@@ -104,6 +113,27 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
               }`}
             >
               {tier}
+            </button>
+          ))}
+        </div>
+
+        {/* Funding Status Quick Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F4E3D]">
+            Funding:
+          </span>
+          {(["All", ...FUNDING_STATUSES] as const).map((status) => (
+            <button
+              key={status}
+              type="button"
+              onClick={() => setFundingStatus(status)}
+              className={`min-h-[44px] rounded-md px-3 py-1.5 font-display text-xs font-bold uppercase tracking-wider transition ${
+                fundingStatus === status
+                  ? "bg-[#C63D2F] text-[#FFFFFF]"
+                  : "border border-[#C9BCA3] bg-[#FFFFFF] text-[#1C2421] hover:border-[#1F4E3D]"
+              }`}
+            >
+              {status}
             </button>
           ))}
         </div>
@@ -180,6 +210,7 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
                 setFarmTier("All");
                 setDivision("All");
                 setConference("All");
+                setFundingStatus("All");
                 setQuery("");
               }}
               className="min-h-[44px] rounded px-3 py-1 font-mono text-xs font-bold uppercase text-[#C63D2F] hover:bg-[#FFFFFF]"
@@ -260,6 +291,9 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
                         className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${farm.badgeClass}`}
                       >
                         {card.farmTier}
+                      </span>
+                      <span className="rounded border border-[#C9A24B] bg-[#FAF6EE] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#1F4E3D]">
+                        {card.fundingStatus}
                       </span>
                       <span className="font-mono text-[11px] font-semibold text-[#1C2421]">
                         {card.division}

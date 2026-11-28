@@ -231,7 +231,7 @@ export function TradingCard3D({
             {/* Locker Bag Strip */}
             <div>
               <p className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#4E5B55]">
-                The Locker Bag &middot; {card.hometown}
+                The Locker Bag &middot; {card.fundingStatus} ({card.outsideCapitalRaised})
               </p>
               <div className="flex flex-wrap gap-1">
                 {card.lockerBag.map((tool) => (

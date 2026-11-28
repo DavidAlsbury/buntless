@@ -54,6 +54,19 @@ export type CoachingRole =
   | "Bench Coach"
   | "Sponsor Guest Pitching Coach";
 
+export type FundingStatus =
+  | "Ramen-Only"
+  | "Bootstrapped"
+  | "Friends and Family"
+  | "Angel or Pre-Seed"
+  | "Seed or Higher";
+
+export type OpenToOption =
+  | "Open to Funding"
+  | "Open to Acquisition"
+  | "Seeking Co-Founder"
+  | "Bootstrapping Only";
+
 export interface BleacherComment {
   id: string;
   cardSlug: string;
@@ -150,6 +163,9 @@ export interface TradingCard {
   hometown: string;
   stageMilestone: StageMilestone;
   farmTier: FarmTier;
+  fundingStatus: FundingStatus;
+  outsideCapitalRaised: string;
+  openTo: OpenToOption[];
   season: string;
   series: string;
   cardMonogram: string;
@@ -174,6 +190,8 @@ export interface TradingCard {
     capitalEfficiencyNote: string;
   };
 }
+
+export type BuildCard = TradingCard;
 
 export interface PlayerCareerProfile {
   slug: string;
@@ -262,6 +280,8 @@ export interface FrontOfficeFilters {
   farmTier: "All" | FarmTier;
   division: "All" | LeagueDivision;
   conference: "All" | RegionalConference;
+  fundingStatus: "All" | FundingStatus;
+  ramenOrBootstrappedOnly?: boolean;
   query: string;
 }
 
@@ -273,6 +293,9 @@ export interface RookieDraftInput {
   division?: LeagueDivision;
   conference?: RegionalConference;
   hometown?: string;
+  fundingStatus?: FundingStatus;
+  outsideCapitalRaised?: string;
+  openTo?: OpenToOption[];
   stackTools: string[];
   teamSize: number;
   hoursLogged: number;
