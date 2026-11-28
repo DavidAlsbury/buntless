@@ -8,10 +8,14 @@ export async function GET() {
     name: SITE_NAME,
     publisher: STUDIO_NAME,
     description:
-      "Buntless verified startup & builder ranking league — public machine-readable endpoints for live 30-check SEO/GEO grading, Series 1 Founding Cards, The Bleachers reactions, Called Your Shot Pick Em, and Derby #1 registration.",
+      "Buntless verified startup & builder ranking league — public machine-readable endpoints for live 30-check SEO/GEO grading, Series 1 Founding Cards (#001–#005), Player Career Cards, Bird Dogs nominations, Coaching Staff, Owner's Box, The Bleachers, and Called Your Shot Pick Em.",
     homepage: siteUrl,
     llms_txt: canonicalUrl("/llms.txt"),
     llms_full_txt: canonicalUrl("/llms-full.txt"),
+    players_page: canonicalUrl("/players"),
+    bird_dogs_page: canonicalUrl("/bird-dogs"),
+    coaches_page: canonicalUrl("/coaches"),
+    owners_box_page: canonicalUrl("/owners-box"),
     sponsors_page: canonicalUrl("/sponsors"),
     markdown_negotiation: true,
     tools: [
@@ -38,6 +42,27 @@ export async function GET() {
           "Submit a verified project build with Locker Bag stack and telemetry into the Buntless Front Office review queue.",
         method: "POST",
         endpoint: canonicalUrl("/api/submissions"),
+      },
+      {
+        name: "nominate_bird_dog_build",
+        description:
+          "Nominate a sleeper build as a Human Bird Dog to draft an Unclaimed Rookie Card.",
+        method: "POST",
+        endpoint: canonicalUrl("/api/bird-dogs/nominate"),
+      },
+      {
+        name: "apply_coaching_staff",
+        description:
+          "Apply to join the Buntless Coaching Staff as Hitting, Pitching, Third Base, Bench, or Sponsor Guest Pitching Coach.",
+        method: "POST",
+        endpoint: canonicalUrl("/api/coaches/apply"),
+      },
+      {
+        name: "apply_owners_box",
+        description:
+          "Submit a Franchise or VIP Skybox application for The Owner's Box.",
+        method: "POST",
+        endpoint: canonicalUrl("/api/owners-box/apply"),
       },
       {
         name: "post_bleachers_reaction",

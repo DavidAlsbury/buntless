@@ -124,6 +124,7 @@ export function SubmitGraderClient() {
       liveUrl: liveUrl.trim() || null,
       platformType: "Web App",
       builder: builderName.trim() || "Your Name",
+      builderSlug: "rookie-builder",
       builderHandle: "@rookie",
       studio: "Independent",
       archetype: rookiePreview.archetype,

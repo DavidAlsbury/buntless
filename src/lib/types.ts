@@ -41,6 +41,19 @@ export type BleacherReactionType =
   | "gold_glove"
   | "error";
 
+export type PlayerArchetypeBadge =
+  | "Two-Way Player"
+  | "Heavy Hitter"
+  | "Gold Glove"
+  | "Speedster";
+
+export type CoachingRole =
+  | "Hitting Coach"
+  | "Pitching Coach"
+  | "Third Base Coach"
+  | "Bench Coach"
+  | "Sponsor Guest Pitching Coach";
+
 export interface BleacherComment {
   id: string;
   cardSlug: string;
@@ -127,6 +140,7 @@ export interface TradingCard {
   liveUrl: string | null;
   platformType: "Web App" | "Studio Platform" | "Native macOS App";
   builder: string;
+  builderSlug: string;
   builderHandle: string;
   studio: string;
   archetype: string;
@@ -159,6 +173,58 @@ export interface TradingCard {
     availabilityLabel: string;
     capitalEfficiencyNote: string;
   };
+}
+
+export interface PlayerCareerProfile {
+  slug: string;
+  name: string;
+  handle: string;
+  studio: string;
+  conference: RegionalConference;
+  hometown: string;
+  shippedGp: number;
+  careerAvgScore: number;
+  careerBuildWar: number;
+  peakFarmTier: FarmTier;
+  derbyRecord: string;
+  durabilityLabel: string;
+  durabilityPct: number;
+  totalBurnUsd: number;
+  avgGrades: FiveToolGrades;
+  archetypeBadges: Array<{
+    badge: PlayerArchetypeBadge;
+    criteria: string;
+  }>;
+  topTools: string[];
+  cards: TradingCard[];
+}
+
+export interface FranchiseStanding {
+  rank: number;
+  slug: string;
+  name: string;
+  conference: RegionalConference;
+  hometown: string;
+  rosterCount: number;
+  teamBuildWar: number;
+  avgScore: number;
+  peakFarmTier: FarmTier;
+  combinedBurnUsd: number;
+  topCardName: string;
+  topCardSlug: string;
+  cards: TradingCard[];
+}
+
+export interface BirdDogStanding {
+  rank: number;
+  handle: string;
+  name: string;
+  type: "Autonomous AI Bird Dog" | "Human Bird Dog";
+  nominations: number;
+  verifiedHits: number;
+  hitRatePct: number;
+  notableFind: string;
+  notableSlug: string;
 }
 
 export type SortMetric =

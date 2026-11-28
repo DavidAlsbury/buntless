@@ -1,10 +1,13 @@
-import { inferToolCategory } from "./cards";
+import { FARM_TIERS, inferToolCategory } from "./cards";
 import type {
   FarmTier,
   FiveToolGrades,
+  FranchiseStanding,
   FrontOfficeFilters,
   LiveScanResult,
   LockerToolStat,
+  PlayerArchetypeBadge,
+  PlayerCareerProfile,
   RookieDraftInput,
   RookiePreview,
   SortMetric,
@@ -61,6 +64,247 @@ export function calculateFarmTier(
   return "Rookie Ball";
 }
 
+export function farmTierRank(tier: FarmTier): number {
+  const idx = FARM_TIERS.indexOf(tier);
+  return idx >= 0 ? idx : 0;
+}
+
+export function calculateCardBuildWar(card: TradingCard): number {
+  const aboveReplacement = Math.max(0, (card.grades.overall - 65) / 10);
+  const efficiencyMultiplier = card.telemetry.burnUsd < 500 ? 1.15 : 1.0;
+  return Number((aboveReplacement * efficiencyMultiplier).toFixed(2));
+}
+
+export function computePlayerArchetypeBadges(
+  cards: TradingCard[]
+): Array<{ badge: PlayerArchetypeBadge; criteria: string }> {
+  if (cards.length === 0) return [];
+
+  const avgShip =
+    cards.reduce((sum, c) => sum + c.grades.ship, 0) / cards.length;
+  const avgReachStage =
+    cards.reduce((sum, c) => sum + (c.grades.reach + c.grades.stage) / 2, 0) /
+    cards.length;
+  const maxFit = Math.max(...cards.map((c) => c.grades.marketFit));
+  const maxShip = Math.max(...cards.map((c) => c.grades.ship));
+  const avgEfficiency =
+    cards.reduce((sum, c) => sum + c.grades.efficiency, 0) / cards.length;
+
+  const badges: Array<{ badge: PlayerArchetypeBadge; criteria: string }> = [];
+
+  if (avgShip >= 85 && avgReachStage >= 85) {
+    badges.push({
+      badge: "Two-Way Player",
+      criteria: `Ship avg ${avgShip.toFixed(1)} & Reach/Stage avg ${avgReachStage.toFixed(1)} (85+ required)`,
+    });
+  }
+  if (maxFit >= 88) {
+    badges.push({
+      badge: "Heavy Hitter",
+      criteria: `Peak Market Fit ${maxFit} (88+ required)`,
+    });
+  }
+  if (maxShip >= 94) {
+    badges.push({
+      badge: "Gold Glove",
+      criteria: `Peak Ship ${maxShip} (94+ required)`,
+    });
+  }
+  if (avgEfficiency >= 95) {
+    badges.push({
+      badge: "Speedster",
+      criteria: `Efficiency avg ${avgEfficiency.toFixed(1)} (95+ required)`,
+    });
+  }
+
+  return badges;
+}
+
+export function computePlayerCareers(
+  cards: TradingCard[]
+): PlayerCareerProfile[] {
+  const groups = new Map<string, TradingCard[]>();
+
+  for (const card of cards) {
+    const slug = card.builderSlug || slugifyTool(card.builder);
+    const list = groups.get(slug);
+    if (list) {
+      list.push(card);
+    } else {
+      groups.set(slug, [card]);
+    }
+  }
+
+  const profiles: PlayerCareerProfile[] = [];
+  for (const [slug, playerCards] of groups.entries()) {
+    const sortedCards = [...playerCards].sort((a, b) =>
+      a.cardNumber.localeCompare(b.cardNumber)
+    );
+    const primary = sortedCards[0];
+    const count = sortedCards.length;
+
+    const avgOverall = Number(
+      (
+        sortedCards.reduce((sum, c) => sum + c.grades.overall, 0) / count
+      ).toFixed(1)
+    );
+    const avgShip = Math.round(
+      sortedCards.reduce((sum, c) => sum + c.grades.ship, 0) / count
+    );
+    const avgFit = Math.round(
+      sortedCards.reduce((sum, c) => sum + c.grades.marketFit, 0) / count
+    );
+    const avgReach = Math.round(
+      sortedCards.reduce((sum, c) => sum + c.grades.reach, 0) / count
+    );
+    const avgStage = Math.round(
+      sortedCards.reduce((sum, c) => sum + c.grades.stage, 0) / count
+    );
+    const avgEff = Math.round(
+      sortedCards.reduce((sum, c) => sum + c.grades.efficiency, 0) / count
+    );
+
+    const careerBuildWar = Number(
+      sortedCards
+        .reduce((sum, c) => sum + calculateCardBuildWar(c), 0)
+        .toFixed(1)
+    );
+
+    const peakFarmTier = sortedCards.reduce<FarmTier>(
+      (best, c) =>
+        farmTierRank(c.farmTier) > farmTierRank(best) ? c.farmTier : best,
+      "Rookie Ball"
+    );
+
+    const verifiedCount = sortedCards.filter(
+      (c) => c.grades.overall >= 80
+    ).length;
+    const durabilityPct = Math.round((verifiedCount / count) * 100);
+    const totalBurnUsd = Number(
+      sortedCards.reduce((sum, c) => sum + c.telemetry.burnUsd, 0).toFixed(2)
+    );
+
+    const toolFreq = new Map<string, number>();
+    for (const c of sortedCards) {
+      for (const tool of c.lockerBag) {
+        toolFreq.set(tool, (toolFreq.get(tool) ?? 0) + 1);
+      }
+    }
+    const topTools = [...toolFreq.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 6)
+      .map(([t]) => t);
+
+    profiles.push({
+      slug,
+      name: primary.builder,
+      handle: primary.builderHandle,
+      studio: primary.studio,
+      conference: primary.conference,
+      hometown: primary.hometown,
+      shippedGp: count,
+      careerAvgScore: avgOverall,
+      careerBuildWar,
+      peakFarmTier,
+      derbyRecord: "0-0 (Inaugural Derby #1)",
+      durabilityLabel: `${verifiedCount}/${count} Verified (${durabilityPct}%)`,
+      durabilityPct,
+      totalBurnUsd,
+      avgGrades: {
+        ship: avgShip,
+        marketFit: avgFit,
+        reach: avgReach,
+        stage: avgStage,
+        efficiency: avgEff,
+        overall: Math.round(avgOverall),
+      },
+      archetypeBadges: computePlayerArchetypeBadges(sortedCards),
+      topTools,
+      cards: sortedCards,
+    });
+  }
+
+  return profiles.sort(
+    (a, b) =>
+      b.careerBuildWar - a.careerBuildWar ||
+      b.careerAvgScore - a.careerAvgScore ||
+      a.name.localeCompare(b.name)
+  );
+}
+
+export function getPlayerCareerBySlug(
+  cards: TradingCard[],
+  slug: string
+): PlayerCareerProfile | undefined {
+  return computePlayerCareers(cards).find((p) => p.slug === slug);
+}
+
+export function computeFranchiseStandings(
+  cards: TradingCard[]
+): FranchiseStanding[] {
+  const groups = new Map<string, TradingCard[]>();
+
+  for (const card of cards) {
+    const key = card.studio.trim() || "Independent";
+    const list = groups.get(key);
+    if (list) {
+      list.push(card);
+    } else {
+      groups.set(key, [card]);
+    }
+  }
+
+  const raw: Omit<FranchiseStanding, "rank">[] = [];
+  for (const [name, franchiseCards] of groups.entries()) {
+    const sorted = [...franchiseCards].sort(
+      (a, b) =>
+        b.grades.overall - a.grades.overall ||
+        a.cardNumber.localeCompare(b.cardNumber)
+    );
+    const primary = sorted[0];
+    const teamBuildWar = Number(
+      sorted.reduce((sum, c) => sum + calculateCardBuildWar(c), 0).toFixed(1)
+    );
+    const avgScore = Number(
+      (
+        sorted.reduce((sum, c) => sum + c.grades.overall, 0) / sorted.length
+      ).toFixed(1)
+    );
+    const combinedBurnUsd = Number(
+      sorted.reduce((sum, c) => sum + c.telemetry.burnUsd, 0).toFixed(2)
+    );
+    const peakFarmTier = sorted.reduce<FarmTier>(
+      (best, c) =>
+        farmTierRank(c.farmTier) > farmTierRank(best) ? c.farmTier : best,
+      "Rookie Ball"
+    );
+
+    raw.push({
+      slug: slugifyTool(name),
+      name,
+      conference: primary.conference,
+      hometown: primary.hometown,
+      rosterCount: sorted.length,
+      teamBuildWar,
+      avgScore,
+      peakFarmTier,
+      combinedBurnUsd,
+      topCardName: primary.name,
+      topCardSlug: primary.slug,
+      cards: sorted,
+    });
+  }
+
+  return raw
+    .sort(
+      (a, b) =>
+        b.teamBuildWar - a.teamBuildWar ||
+        b.avgScore - a.avgScore ||
+        a.name.localeCompare(b.name)
+    )
+    .map((entry, idx) => ({ ...entry, rank: idx + 1 }));
+}
+
 export interface FarmTierVisual {
   tier: FarmTier;
   shortCode: string;
@@ -115,8 +359,7 @@ export function getFarmTierVisual(tier: FarmTier): FarmTierVisual {
         shortCode: "RK",
         finishLabel: "Cream Cardstock",
         outerBorderClass: "farm-border-rookie",
-        badgeClass:
-          "bg-[#FAF6EE] text-[#1C2421] border border-[#C9BCA3]",
+        badgeClass: "border border-[#C9BCA3] bg-[#FAF6EE] text-[#1C2421]",
         promotionNote: "New entry or prototype awaiting full verification",
       };
   }

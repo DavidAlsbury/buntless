@@ -288,7 +288,13 @@ export function FrontOfficeClient({ cards }: FrontOfficeClientProps) {
                       {card.name}
                     </h3>
                     <p className="text-sm text-[#4E5B55]">
-                      {card.builder} &middot; {card.division}
+                      <Link
+                        href={`/players/${card.builderSlug}`}
+                        className="font-semibold text-[#1F4E3D] underline decoration-[#C9A24B] underline-offset-2 hover:text-[#C63D2F]"
+                      >
+                        {card.builder}
+                      </Link>{" "}
+                      &middot; {card.division}
                     </p>
                     <p className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[#1F4E3D]">
                       <MapPin className="h-3.5 w-3.5 text-[#C63D2F]" />

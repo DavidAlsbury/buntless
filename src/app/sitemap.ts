@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SERIES_1_CARDS } from "@/lib/cards";
+import { computePlayerCareers } from "@/lib/scoring";
 import { canonicalUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -7,9 +8,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const corePages: MetadataRoute.Sitemap = [
     { url: canonicalUrl("/"), lastModified, changeFrequency: "daily", priority: 1.0 },
+    { url: canonicalUrl("/players"), lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: canonicalUrl("/submit"), lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: canonicalUrl("/derby"), lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: canonicalUrl("/gear"), lastModified, changeFrequency: "weekly", priority: 0.85 },
+    { url: canonicalUrl("/bird-dogs"), lastModified, changeFrequency: "weekly", priority: 0.85 },
+    { url: canonicalUrl("/coaches"), lastModified, changeFrequency: "weekly", priority: 0.85 },
+    { url: canonicalUrl("/owners-box"), lastModified, changeFrequency: "weekly", priority: 0.85 },
     { url: canonicalUrl("/front-office"), lastModified, changeFrequency: "weekly", priority: 0.85 },
     { url: canonicalUrl("/sponsors"), lastModified, changeFrequency: "weekly", priority: 0.85 },
     { url: canonicalUrl("/about"), lastModified, changeFrequency: "monthly", priority: 0.7 },
@@ -25,5 +30,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  return [...corePages, ...cardPages];
+  const playerPages: MetadataRoute.Sitemap = computePlayerCareers(
+    SERIES_1_CARDS
+  ).map((player) => ({
+    url: canonicalUrl(`/players/${player.slug}`),
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
+  return [...corePages, ...cardPages, ...playerPages];
 }

@@ -40,14 +40,18 @@ export function SiteFooter() {
             <h2 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[#1F4E3D]">
               Ballpark Directory
             </h2>
-            <ul className="mt-3 space-y-1">
+            <ul className="mt-3 space-y-0.5">
               {[
                 { href: "/", label: "Outfield Scoreboard" },
+                { href: "/players", label: "Player Career Cards" },
                 { href: "/submit", label: "Live Grader & Submit" },
                 { href: "/derby", label: "Derby #1: The 48-Hour Slugfest" },
                 { href: "/gear", label: "The Locker Room Leaderboard" },
+                { href: "/bird-dogs", label: "Buntless Bird Dogs" },
+                { href: "/coaches", label: "Coaching Staff" },
+                { href: "/owners-box", label: "The Owner's Box" },
                 { href: "/front-office", label: "The Front Office VC Index" },
-                { href: "/sponsors", label: "Own the Outfield Wall (Sponsors)" },
+                { href: "/sponsors", label: "Own the Outfield Wall" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
@@ -66,7 +70,7 @@ export function SiteFooter() {
             <h2 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[#1F4E3D]">
               Series 1 Founding Cards
             </h2>
-            <ul className="mt-3 space-y-1">
+            <ul className="mt-3 space-y-0.5">
               {SERIES_1_CARDS.map((card) => (
                 <li key={card.slug}>
                   <Link
@@ -91,9 +95,9 @@ export function SiteFooter() {
             <h2 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-[#1F4E3D]">
               League Trust &amp; GEO
             </h2>
-            <ul className="mt-3 space-y-1">
+            <ul className="mt-3 space-y-0.5">
               {[
-                { href: "/about", label: "About Buntless" },
+                { href: "/about", label: "About & 4-Agent Crew" },
                 { href: "/contact", label: "Contact Front Office" },
                 { href: "/privacy", label: "Privacy Policy" },
                 { href: "/terms", label: "Terms of Use" },

@@ -149,7 +149,14 @@ export default async function CardDossierPage({
                 <p className="mt-1 text-base text-[#4E5B55]">{card.subtitle}</p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#1F4E3D]">
                   <span>
-                    Builder: <strong>{card.builder}</strong> ({card.studio})
+                    Builder:{" "}
+                    <Link
+                      href={`/players/${card.builderSlug}`}
+                      className="font-bold underline decoration-[#C9A24B] underline-offset-4 hover:text-[#C63D2F]"
+                    >
+                      {card.builder}
+                    </Link>{" "}
+                    ({card.studio})
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-[#C63D2F]" />

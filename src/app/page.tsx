@@ -120,7 +120,7 @@ export default function HomePage() {
                   Combined Burn
                 </p>
                 <p className="mt-1 font-display text-3xl font-black tabular-nums">
-                  &lt;${totalBurn + 15}
+                  &lt;${Math.ceil(totalBurn + 10)}
                 </p>
               </div>
             </div>
@@ -178,7 +178,7 @@ export default function HomePage() {
           })}
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SERIES_1_CARDS.map((card) => (
             <TradingCard3D key={card.slug} card={card} />
           ))}

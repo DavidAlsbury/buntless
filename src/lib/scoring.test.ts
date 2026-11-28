@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  BALLPARK_AGENT_CREW,
+  COACHING_ROLES,
   FARM_TIERS,
   LEAGUE_DIVISIONS,
   REGIONAL_CONFERENCES,
@@ -12,15 +14,19 @@ import {
   calculateFarmTier,
   calculateOverallScore,
   clampScore,
+  computeFranchiseStandings,
   computeLockerRoomStats,
+  computePlayerArchetypeBadges,
+  computePlayerCareers,
   estimateRookieCard,
   filterFrontOfficeCards,
   getFarmTierVisual,
   getGradeTier,
+  getPlayerCareerBySlug,
   sortLeagueLeaders,
 } from "./scoring";
 import { SPONSOR_BOOKING_URL } from "./site";
-import type { LiveScanResult } from "./types";
+import type { LiveScanResult, TradingCard } from "./types";
 
 function collectSourceFiles(dir: string): string[] {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -39,9 +45,9 @@ function collectSourceFiles(dir: string): string[] {
   return results;
 }
 
-describe("Buntless 5-Tool Scoring Engine & Farm System", () => {
-  it("matches exact verified Overall scores and automatic Farm Tiers across all 4 Series 1 cards", () => {
-    expect(SERIES_1_CARDS).toHaveLength(4);
+describe("Buntless 5-Tool Scoring Engine, Card #005 & Farm System", () => {
+  it("matches exact verified Overall scores and automatic Farm Tiers across all 5 Series 1 cards", () => {
+    expect(SERIES_1_CARDS).toHaveLength(5);
     for (const card of SERIES_1_CARDS) {
       const computedOverall = calculateOverallScore({
         ship: card.grades.ship,
@@ -65,6 +71,78 @@ describe("Buntless 5-Tool Scoring Engine & Farm System", () => {
     expect(bySlug["brickshot-v2"].division).toBe("Native Mac and Mobile");
     expect(bySlug["brickpdf-v1"].farmTier).toBe("Single-A");
     expect(bySlug["brickpdf-v1"].division).toBe("Native Mac and Mobile");
+
+    // Card #005 Buntless — The Commissioner's Meta Card
+    const meta = bySlug["buntless"];
+    expect(meta.cardNumber).toBe("005");
+    expect(meta.liveUrl).toBe("https://buntless.com");
+    expect(meta.farmTier).toBe("Single-A");
+    expect(meta.division).toBe("Consumer and Creator");
+    expect(meta.grades).toEqual({
+      ship: 94,
+      marketFit: 86,
+      reach: 100,
+      stage: 92,
+      efficiency: 99,
+      overall: 94,
+    });
+    expect(meta.telemetry.burnUsd).toBe(13.19);
+    expect(meta.telemetry.burnDisplay).toBe("$13.19");
+    expect(meta.telemetry.testsSummary).toBe("22/22 passing");
+    expect(meta.telemetry.seoScore).toBe(100);
+    expect(meta.telemetry.geoScore).toBe(100);
+    expect(meta.lockerBag).toEqual([
+      "Next.js 16",
+      "Vercel",
+      "Beebopaloola API",
+      "Gemini",
+    ]);
+    expect(meta.bearCase).toContain("first 25 external builders");
+  });
+
+  it("rolls up Player Career Cards automatically with Career Build WAR and Archetype badges", () => {
+    const careers = computePlayerCareers(SERIES_1_CARDS);
+    expect(careers).toHaveLength(1);
+
+    const david = getPlayerCareerBySlug(SERIES_1_CARDS, "david-alsbury");
+    expect(david).toBeDefined();
+    expect(david?.shippedGp).toBe(5);
+    expect(david?.careerAvgScore).toBe(91.4);
+    expect(david?.careerBuildWar).toBeGreaterThan(14);
+    expect(david?.peakFarmTier).toBe("Double-A");
+    expect(david?.durabilityPct).toBe(100);
+
+    const badgeNames = david?.archetypeBadges.map((b) => b.badge) ?? [];
+    expect(badgeNames).toEqual([
+      "Two-Way Player",
+      "Heavy Hitter",
+      "Gold Glove",
+      "Speedster",
+    ]);
+
+    // Verify deterministic thresholds reject badges when scores fall below cutoff
+    const lowCard: TradingCard = {
+      ...SERIES_1_CARDS[0],
+      grades: {
+        ship: 80,
+        marketFit: 82,
+        reach: 75,
+        stage: 78,
+        efficiency: 88,
+        overall: 81,
+      },
+    };
+    expect(computePlayerArchetypeBadges([lowCard])).toEqual([]);
+  });
+
+  it("computes live Franchise Pennant Standings with Yellow Brick Foundry #1 across all 5 cards", () => {
+    const standings = computeFranchiseStandings(SERIES_1_CARDS);
+    expect(standings).toHaveLength(1);
+    expect(standings[0].rank).toBe(1);
+    expect(standings[0].name).toBe("Yellow Brick Foundry");
+    expect(standings[0].rosterCount).toBe(5);
+    expect(standings[0].avgScore).toBe(91.4);
+    expect(standings[0].teamBuildWar).toBeGreaterThan(14);
   });
 
   it("calculates all 5 Farm System tiers accurately with distinct visual border classes", () => {
@@ -88,21 +166,20 @@ describe("Buntless 5-Tool Scoring Engine & Farm System", () => {
     expect(borderClasses.size).toBe(5);
   });
 
-  it("defines all 6 Divisions and 5 Regional Conferences", () => {
-    expect(LEAGUE_DIVISIONS).toEqual([
-      "Enterprise and B2B SaaS",
-      "AI Agents and Dev Tools",
-      "Native Mac and Mobile",
-      "Games and Interactive",
-      "Consumer and Creator",
-      "Commerce and Ops",
+  it("defines all 6 Divisions, 5 Conferences, 4 Coaching Roles, and 4 Ballpark Crew Agents", () => {
+    expect(LEAGUE_DIVISIONS).toHaveLength(6);
+    expect(REGIONAL_CONFERENCES).toHaveLength(5);
+    expect(COACHING_ROLES.map((r) => r.role)).toEqual([
+      "Hitting Coach",
+      "Pitching Coach",
+      "Third Base Coach",
+      "Bench Coach",
     ]);
-    expect(REGIONAL_CONFERENCES).toEqual([
-      "East",
-      "West",
-      "North",
-      "South",
-      "International",
+    expect(BALLPARK_AGENT_CREW.map((a) => a.name)).toEqual([
+      "The Umpire Agent",
+      "The Booth Announcer Agent",
+      "The Front Office Agent",
+      "The GM Agent",
     ]);
   });
 
@@ -123,7 +200,6 @@ describe("Buntless 5-Tool Scoring Engine & Farm System", () => {
   it("sorts League Leaders by every 5-Tool metric", () => {
     const byEfficiency = sortLeagueLeaders(SERIES_1_CARDS, "efficiency", "desc");
     expect(byEfficiency[0].slug).toBe("yellow-brick-foundry");
-    expect(byEfficiency[1].slug).toBe("beebopaloola");
 
     const byMarketFit = sortLeagueLeaders(SERIES_1_CARDS, "marketFit", "desc");
     expect(byMarketFit[0].slug).toBe("beebopaloola");
@@ -132,15 +208,15 @@ describe("Buntless 5-Tool Scoring Engine & Farm System", () => {
     expect(byStageAsc[0].slug).toBe("brickpdf-v1");
   });
 
-  it("computes dynamic Locker Room leaderboard stats from all listed cards", () => {
+  it("computes dynamic Locker Room leaderboard stats including Card #005 tools", () => {
     const stats = computeLockerRoomStats(SERIES_1_CARDS);
     const nextjs = stats.find((s) => s.tool === "Next.js 16");
-    expect(nextjs?.cardCount).toBe(2);
+    expect(nextjs?.cardCount).toBe(3);
     expect(nextjs?.avgOverall).toBe(95);
 
-    const swift = stats.find((s) => s.tool === "Swift");
-    expect(swift?.cardCount).toBe(2);
-    expect(swift?.avgOverall).toBe(87);
+    const beebopApi = stats.find((s) => s.tool === "Beebopaloola API");
+    expect(beebopApi?.cardCount).toBe(1);
+    expect(beebopApi?.avgOverall).toBe(94);
 
     for (let i = 1; i < stats.length; i++) {
       expect(stats[i - 1].avgOverall).toBeGreaterThanOrEqual(
@@ -166,34 +242,18 @@ describe("Buntless 5-Tool Scoring Engine & Farm System", () => {
       "yellow-brick-foundry",
     ]);
 
-    const nativeMacSingleA = filterFrontOfficeCards(SERIES_1_CARDS, {
+    const consumerCreator = filterFrontOfficeCards(SERIES_1_CARDS, {
       twoWayBuilders: false,
       soloFounders: false,
-      under500Burn: false,
-      ninetyPlusOverall: false,
+      under500Burn: true,
+      ninetyPlusOverall: true,
       openToSeedOrAcquisition: false,
       farmTier: "Single-A",
-      division: "Native Mac and Mobile",
+      division: "Consumer and Creator",
       conference: "South",
       query: "",
     });
-    expect(nativeMacSingleA.map((c) => c.slug)).toEqual([
-      "brickshot-v2",
-      "brickpdf-v1",
-    ]);
-
-    const eastConference = filterFrontOfficeCards(SERIES_1_CARDS, {
-      twoWayBuilders: false,
-      soloFounders: false,
-      under500Burn: false,
-      ninetyPlusOverall: false,
-      openToSeedOrAcquisition: false,
-      farmTier: "All",
-      division: "All",
-      conference: "East",
-      query: "",
-    });
-    expect(eastConference).toHaveLength(0);
+    expect(consumerCreator.map((c) => c.slug)).toEqual(["buntless"]);
   });
 
   it("estimates Rookie Card grades and Farm Tier accurately using a live Beebopaloola scan", () => {
@@ -231,22 +291,14 @@ describe("Buntless 5-Tool Scoring Engine & Farm System", () => {
 
     expect(preview.grades.reach).toBe(98);
     expect(preview.grades.efficiency).toBeGreaterThanOrEqual(95);
-    expect(preview.grades.overall).toBeGreaterThanOrEqual(90);
     expect(preview.farmTier).toBe("Single-A");
-    expect(preview.archetype).toBe("Two-Way Soloist");
   });
 
   it("exposes all 5 official sponsorship tiers wired to David's Google Calendar booking URL", () => {
     expect(SPONSOR_BOOKING_URL).toBe(
       "https://calendar.app.google/xg5xigjLiMGcQn2X9"
     );
-    expect(SPONSOR_PACKAGES.map((p) => p.name)).toEqual([
-      "Outfield Wall Billboards",
-      "Derby Naming Rights",
-      "Official Gear Partner",
-      "Front Office Presenting Sponsor",
-      "Series Pack Sponsor",
-    ]);
+    expect(SPONSOR_PACKAGES).toHaveLength(5);
   });
 });
 

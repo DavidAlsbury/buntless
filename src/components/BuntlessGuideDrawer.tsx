@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, Flame, ShieldCheck, X } from "lucide-react";
-import { DERBY_RULES, GUIDE_RUBRIC } from "@/lib/cards";
+import { BookOpen, Bot, CheckCircle2, Flame, ShieldCheck, X } from "lucide-react";
+import { BALLPARK_AGENT_CREW, DERBY_RULES, GUIDE_RUBRIC } from "@/lib/cards";
 
 interface BuntlessGuideDrawerProps {
   open: boolean;
@@ -78,7 +78,8 @@ export function BuntlessGuideDrawer({
             <p className="mb-4 text-sm leading-relaxed text-[#4E5B55]">
               Every product card in The League is graded across five equally
               weighted tools (20% each) and averaged into the official Overall
-              Score. Cards scoring 90+ earn Brushed Gold Foil honors.
+              Score. Cards promote across our 5-tier Farm System from Rookie
+              Ball to The Bigs as milestones verify.
             </p>
             <div className="space-y-3">
               {GUIDE_RUBRIC.map((item) => (
@@ -90,7 +91,7 @@ export function BuntlessGuideDrawer({
                     <span className="font-display text-base font-bold uppercase tracking-wide text-[#1F4E3D]">
                       {item.tool}
                     </span>
-                    <span className="rounded bg-[#FAF6EE] px-2 py-0.5 font-mono text-xs font-bold text-[#9B7727] border border-[#C9A24B]/50">
+                    <span className="rounded border border-[#C9A24B]/50 bg-[#FAF6EE] px-2 py-0.5 font-mono text-xs font-bold text-[#9B7727]">
                       Weight {item.weight}
                     </span>
                   </div>
@@ -105,45 +106,69 @@ export function BuntlessGuideDrawer({
 
           <div className="stitch-divider" />
 
-          {/* Section 2: How AI & Live Specs Evaluate */}
+          {/* Section 2: 4-Agent Ballpark Crew */}
+          <section>
+            <div className="mb-3 flex items-center gap-2">
+              <Bot className="h-5 w-5 text-[#1F4E3D]" />
+              <h3 className="font-serif text-lg font-bold text-[#1C2421]">
+                2. The 4-Agent Ballpark Crew
+              </h3>
+            </div>
+            <div className="space-y-2.5">
+              {BALLPARK_AGENT_CREW.map((agent) => (
+                <div
+                  key={agent.name}
+                  className="rounded-lg border border-[#DED4C0] bg-[#FFFFFF] p-3.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-serif text-sm font-black text-[#1F4E3D]">
+                      {agent.name}
+                    </p>
+                    <span className="font-mono text-[10px] font-bold uppercase text-[#C63D2F]">
+                      {agent.role}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4E5B55]">
+                    {agent.summary}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <div className="stitch-divider" />
+
+          {/* Section 3: How AI & Live Specs Evaluate */}
           <section>
             <div className="mb-3 flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-[#1F4E3D]" />
               <h3 className="font-serif text-lg font-bold text-[#1C2421]">
-                2. How AI Evaluates Live Specs & Market Fit
+                3. Live 30-Check Specs &amp; Honest Bear Cases
               </h3>
             </div>
             <div className="space-y-3 rounded-lg border border-[#DED4C0] bg-[#FFFFFF] p-4 text-sm leading-relaxed text-[#4E5B55]">
               <p>
                 <strong className="text-[#1C2421]">Deterministic First:</strong>{" "}
-                Before an AI Evaluator writes a single line, every web build runs
-                through Beebopaloola&apos;s live 30-check technical SEO &amp; GEO
-                scanner (headers, canonicalization, `/robots.txt`, `/sitemap.xml`,
-                `/llms.txt`, JSON-LD `@graph`, `Accept: text/markdown`, and WebMCP
-                discovery).
+                Every web build runs through Beebopaloola&apos;s live 30-check
+                technical SEO &amp; GEO scanner before an AI Evaluator writes a
+                single word.
               </p>
               <p>
                 <strong className="text-[#1C2421]">Honest Bear Case Rule:</strong>{" "}
-                No hype press releases. Every AI Evaluator Report must publish at
-                least one concrete Watch Item (Bear Case) — whether early waitlist
-                conversion risk, pending macOS notarization, or narrow market wedge.
-              </p>
-              <p>
-                <strong className="text-[#1C2421]">Zero Fabricated Startups:</strong>{" "}
-                Series 1 Founding Cards represent verified real builds shipped by
-                Yellow Brick Foundry with transparent headcount, hours, and cash burn.
+                Every card — including Card #005 Buntless itself — publishes a
+                concrete Bear Case watch list alongside its verified strengths.
               </p>
             </div>
           </section>
 
           <div className="stitch-divider" />
 
-          {/* Section 3: How Derby Sprints Work */}
+          {/* Section 4: Derby Sprints */}
           <section>
             <div className="mb-3 flex items-center gap-2">
               <Flame className="h-5 w-5 text-[#C63D2F]" />
               <h3 className="font-serif text-lg font-bold text-[#1C2421]">
-                3. How Derby #1: The 48-Hour Slugfest Works
+                4. How Derby #1: The 48-Hour Slugfest Works
               </h3>
             </div>
             <ol className="space-y-2.5">
@@ -177,11 +202,11 @@ export function BuntlessGuideDrawer({
               Grade &amp; Submit a Build
             </Link>
             <Link
-              href="/derby"
+              href="/bird-dogs"
               onClick={onClose}
               className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md border-2 border-[#1F4E3D] bg-[#FFFFFF] px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-[#1F4E3D] transition hover:bg-[#1F4E3D] hover:text-[#FAF6EE]"
             >
-              Enter The Slugfest
+              Meet Bird Dogs
             </Link>
           </div>
         </div>

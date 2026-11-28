@@ -158,7 +158,17 @@ export function TradingCard3D({
 
               <div className="flex items-center justify-between text-xs">
                 <span className="truncate font-semibold text-[#1C2421]">
-                  {card.builder}
+                  {showDossierLink ? (
+                    <Link
+                      href={`/players/${card.builderSlug}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="underline decoration-[#C9A24B] underline-offset-2 hover:text-[#C63D2F]"
+                    >
+                      {card.builder}
+                    </Link>
+                  ) : (
+                    card.builder
+                  )}
                   <span className="font-normal text-[#6C7872]">
                     {" "}
                     &middot; {card.studio}

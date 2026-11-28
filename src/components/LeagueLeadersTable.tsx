@@ -231,22 +231,28 @@ export function LeagueLeadersTable({ cards }: LeagueLeadersTableProps) {
               return (
                 <tr key={card.slug} className="transition hover:bg-[#FAF6EE]">
                   <td className="px-4 py-3.5">
-                    <Link
-                      href={`/cards/${card.slug}`}
-                      className="group flex min-h-[44px] items-center gap-3"
-                    >
+                    <div className="flex min-h-[44px] items-center gap-3">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#C9A24B] bg-[#FAF6EE] font-mono text-xs font-bold text-[#1F4E3D]">
                         {index + 1}
                       </span>
                       <div>
-                        <p className="font-serif text-base font-bold text-[#1C2421] group-hover:text-[#C63D2F]">
+                        <Link
+                          href={`/cards/${card.slug}`}
+                          className="font-serif text-base font-bold text-[#1C2421] hover:text-[#C63D2F]"
+                        >
                           {card.name}
-                        </p>
+                        </Link>
                         <p className="font-mono text-[11px] text-[#6C7872]">
-                          Card #{card.cardNumber} &middot; {card.builder}
+                          Card #{card.cardNumber} &middot;{" "}
+                          <Link
+                            href={`/players/${card.builderSlug}`}
+                            className="font-semibold text-[#1F4E3D] underline decoration-[#C9A24B] underline-offset-2 hover:text-[#C63D2F]"
+                          >
+                            {card.builder}
+                          </Link>
                         </p>
                       </div>
-                    </Link>
+                    </div>
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex flex-wrap items-center gap-1.5">

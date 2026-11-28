@@ -108,7 +108,7 @@ export default function OpenGraphImage() {
             fontWeight: 700,
           }}
         >
-          <span>SERIES 1 FOUNDING CARDS: #001 – #004</span>
+          <span>SERIES 1 FOUNDING CARDS: #001 – #005</span>
           <span style={{ color: "#C63D2F" }}>ZERO FABRICATED STARTUPS</span>
         </div>
       </div>

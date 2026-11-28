@@ -1,5 +1,7 @@
 import type {
+  BirdDogStanding,
   BleacherReactionType,
+  CoachingRole,
   DerbySponsorTier,
   FarmTier,
   LeagueDivision,
@@ -74,6 +76,7 @@ export const TOOL_CATEGORY_MAP: Record<string, ToolCategory> = {
   Resend: "Payments & Comms",
   Gemini: "AI & Media",
   "Veo 3.1": "AI & Media",
+  "Beebopaloola API": "AI & Media",
   Vercel: "Infrastructure",
   Swift: "Native macOS",
   AppKit: "Native macOS",
@@ -119,6 +122,7 @@ export function inferToolCategory(tool: string): ToolCategory {
   if (
     lower.includes("gemini") ||
     lower.includes("veo") ||
+    lower.includes("beebopaloola") ||
     lower.includes("claude") ||
     lower.includes("openai") ||
     lower.includes("ocr") ||
@@ -165,7 +169,7 @@ function build30ChecksForWebCard(
     { checkNumber: 10, id: "crawl_ai_bot_allowances", track: "seo", pillar: "Robots & Sitemaps", title: "AI Search Bot Allowances in /robots.txt", status: "pass", severity: "high", evidence: "OAI-SearchBot, PerplexityBot, Claude-SearchBot, ChatGPT-User, Claude-User, Perplexity-User allowed." },
     { checkNumber: 11, id: "crawl_sitemap_recursive", track: "seo", pillar: "Robots & Sitemaps", title: "XML Sitemap & Index Coverage", status: "pass", severity: "high", evidence: `https://${domain}/sitemap.xml returns valid XML listing all canonical public routes.` },
     { checkNumber: 12, id: "crawl_indexability_zero_byte", track: "seo", pillar: "Robots & Sitemaps", title: "Sitemap Indexability & Zero-Byte Guard", status: "pass", severity: "high", evidence: "Zero noindex conflicts, zero 0-byte HTTP 200 responses, zero broken sitemap URLs." },
-    { checkNumber: 13, id: "onpage_title_meta", track: "seo", pillar: "Homepage On-Page", title: "Homepage Title & Meta Description Length", status: "pass", severity: "high", evidence: "Optimal title length and 140-160 character meta description verified." },
+    { checkNumber: 13, id: "onpage_title_meta", track: "seo", pillar: "Homepage On-Page", title: "Homepage Title & Meta Description Length", status: "pass", severity: "high", evidence: "Optimal title length and 120-155 character meta description verified." },
     { checkNumber: 14, id: "onpage_h1_canonical", track: "seo", pillar: "Homepage On-Page", title: "Single H1 Hierarchy & Self-Referencing Canonical", status: "pass", severity: "high", evidence: `Exactly 1 <h1> observed; canonical tag matches https://${domain}.` },
     { checkNumber: 15, id: "onpage_og_twitter", track: "seo", pillar: "Homepage On-Page", title: "Open Graph & Twitter Card Metadata", status: "pass", severity: "medium", evidence: "og:title, og:description, og:image, and twitter:card=summary_large_image verified." },
     { checkNumber: 16, id: "onpage_alt_internal_links", track: "seo", pillar: "Homepage On-Page", title: "Image Alt Hygiene & Internal Link Integrity", status: "pass", severity: "medium", evidence: "Zero missing image alt attributes and zero broken internal links." },
@@ -201,10 +205,12 @@ export const SERIES_1_CARDS: TradingCard[] = [
     slug: "beebopaloola",
     name: "Beebopaloola",
     subtitle: "AI Search Visibility & 30-Check SEO/GEO Audit Platform",
-    tagline: "Own the Answer — live 30-check technical SEO and Generative Engine Optimization scoring.",
+    tagline:
+      "Own the Answer — live 30-check technical SEO and Generative Engine Optimization scoring.",
     liveUrl: "https://beebopaloola.com",
     platformType: "Web App",
     builder: "David Alsbury",
+    builderSlug: "david-alsbury",
     builderHandle: "@davidalsbury",
     studio: "Yellow Brick Foundry",
     archetype: "Two-Way Soloist",
@@ -262,17 +268,20 @@ export const SERIES_1_CARDS: TradingCard[] = [
       {
         inning: "Inning 1",
         title: "Lock the 30-Check Grading Spec",
-        detail: "Codified 24 deterministic technical SEO checks and 6 GEO machine-readability checks into a repeatable public scanner API.",
+        detail:
+          "Codified 24 deterministic technical SEO checks and 6 GEO machine-readability checks into a repeatable public scanner API.",
       },
       {
         inning: "Inning 2",
         title: "Harden Multi-Tenant Auth & Billing",
-        detail: "Implemented Supabase RLS policies, Stripe subscription webhooks, and Resend onboarding alerts backed by 86 automated tests.",
+        detail:
+          "Implemented Supabase RLS policies, Stripe subscription webhooks, and Resend onboarding alerts backed by 86 automated tests.",
       },
       {
         inning: "Inning 3",
         title: "Dogfood 100/100 Distribution",
-        detail: "Shipped /llms.txt, /llms-full.txt, markdown content negotiation, and Gemini + Veo 3.1 creative workflows so the flagship hits 100/100.",
+        detail:
+          "Shipped /llms.txt, /llms-full.txt, markdown content negotiation, and Gemini + Veo 3.1 creative workflows so the flagship hits 100/100.",
       },
     ],
     seoGeoChecks: build30ChecksForWebCard(
@@ -301,7 +310,8 @@ export const SERIES_1_CARDS: TradingCard[] = [
       soloFounder: true,
       openToSeedOrAcquisition: true,
       availabilityLabel: "Open to Seed / Strategic",
-      capitalEfficiencyNote: "Full-stack B2B SaaS shipped at <$150 cash burn with 86/86 test coverage.",
+      capitalEfficiencyNote:
+        "Full-stack B2B SaaS shipped at <$150 cash burn with 86/86 test coverage.",
     },
   },
   {
@@ -309,10 +319,12 @@ export const SERIES_1_CARDS: TradingCard[] = [
     slug: "yellow-brick-foundry",
     name: "Yellow Brick Foundry",
     subtitle: "AI-Native Venture Foundry & Product Studio",
-    tagline: "Rapid-cycle independent software studio shipping verified web SaaS and native macOS tools.",
+    tagline:
+      "Rapid-cycle independent software studio shipping verified web SaaS and native macOS tools.",
     liveUrl: "https://yellowbrickfoundry.com",
     platformType: "Studio Platform",
     builder: "David Alsbury",
+    builderSlug: "david-alsbury",
     builderHandle: "@davidalsbury",
     studio: "Yellow Brick Foundry",
     archetype: "Two-Way Soloist",
@@ -362,17 +374,20 @@ export const SERIES_1_CARDS: TradingCard[] = [
       {
         inning: "Inning 1",
         title: "Establish Studio Identity & Canon",
-        detail: "Defined Yellow Brick Foundry's build-in-public thesis and clean Next.js 16 starter chassis on Vercel.",
+        detail:
+          "Defined Yellow Brick Foundry's build-in-public thesis and clean Next.js 16 starter chassis on Vercel.",
       },
       {
         inning: "Inning 2",
         title: "Wire Inbound & AI Discovery",
-        detail: "Connected Resend inbound workflows, Gemini research helpers, and full /llms.txt + JSON-LD entity graphs.",
+        detail:
+          "Connected Resend inbound workflows, Gemini research helpers, and full /llms.txt + JSON-LD entity graphs.",
       },
       {
         inning: "Inning 3",
         title: "Launch Multi-Product Roster",
-        detail: "Used the studio foundation to launch Beebopaloola, BrickShot v2.0, BrickPDF v1.0, and Buntless.",
+        detail:
+          "Used the studio foundation to launch Beebopaloola, BrickShot v2.0, BrickPDF v1.0, and Buntless.",
       },
     ],
     seoGeoChecks: build30ChecksForWebCard(
@@ -401,7 +416,8 @@ export const SERIES_1_CARDS: TradingCard[] = [
       soloFounder: true,
       openToSeedOrAcquisition: true,
       availabilityLabel: "Open to Studio Partner / Seed",
-      capitalEfficiencyNote: "Entire venture foundry web chassis deployed under $25 burn.",
+      capitalEfficiencyNote:
+        "Entire venture foundry web chassis deployed under $25 burn.",
     },
   },
   {
@@ -409,10 +425,12 @@ export const SERIES_1_CARDS: TradingCard[] = [
     slug: "brickshot-v2",
     name: "BrickShot v2.0",
     subtitle: "Native macOS Screen Capture and Annotator",
-    tagline: "Zero-bloat native Swift screen capture, instant redaction, annotation, and on-device Vision OCR.",
+    tagline:
+      "Zero-bloat native Swift screen capture, instant redaction, annotation, and on-device Vision OCR.",
     liveUrl: null,
     platformType: "Native macOS App",
     builder: "David Alsbury",
+    builderSlug: "david-alsbury",
     builderHandle: "@davidalsbury",
     studio: "Yellow Brick Foundry",
     archetype: "Two-Way Soloist",
@@ -462,17 +480,20 @@ export const SERIES_1_CARDS: TradingCard[] = [
       {
         inning: "Inning 1",
         title: "Native Capture Pipeline",
-        detail: "Built low-latency window and region capture directly against macOS ScreenCaptureKit.",
+        detail:
+          "Built low-latency window and region capture directly against macOS ScreenCaptureKit.",
       },
       {
         inning: "Inning 2",
         title: "Canvas Annotations & Vision OCR",
-        detail: "Added vector callouts, blur/redact tools, and instant Apple Vision OCR clipboard copy.",
+        detail:
+          "Added vector callouts, blur/redact tools, and instant Apple Vision OCR clipboard copy.",
       },
       {
         inning: "Inning 3",
         title: "Test Lock & Distribution Prep",
-        detail: "Verified 16/16 automated test cases and queued Apple Developer ID notarization for public DMG release.",
+        detail:
+          "Verified 16/16 automated test cases and queued Apple Developer ID notarization for public DMG release.",
       },
     ],
     seoGeoChecks: buildNativeMacOsChecks("BrickShot v2.0", "16/16"),
@@ -496,7 +517,8 @@ export const SERIES_1_CARDS: TradingCard[] = [
       soloFounder: true,
       openToSeedOrAcquisition: true,
       availabilityLabel: "Open to Acquisition / Licensing",
-      capitalEfficiencyNote: "Native macOS product shipped at $0 cash burn with 16/16 unit tests.",
+      capitalEfficiencyNote:
+        "Native macOS product shipped at $0 cash burn with 16/16 unit tests.",
     },
   },
   {
@@ -504,10 +526,12 @@ export const SERIES_1_CARDS: TradingCard[] = [
     slug: "brickpdf-v1",
     name: "BrickPDF v1.0",
     subtitle: "Native macOS PDF Editor and Redactor",
-    tagline: "Offline-first native Swift PDF editor, permanent redactor, Vision OCR search, and CryptoKit integrity.",
+    tagline:
+      "Offline-first native Swift PDF editor, permanent redactor, Vision OCR search, and CryptoKit integrity.",
     liveUrl: null,
     platformType: "Native macOS App",
     builder: "David Alsbury",
+    builderSlug: "david-alsbury",
     builderHandle: "@davidalsbury",
     studio: "Yellow Brick Foundry",
     archetype: "Two-Way Soloist",
@@ -557,17 +581,20 @@ export const SERIES_1_CARDS: TradingCard[] = [
       {
         inning: "Inning 1",
         title: "Offline PDFKit Engine",
-        detail: "Engineered multi-page PDF viewing, page reordering, and native annotation workflows on Apple PDFKit.",
+        detail:
+          "Engineered multi-page PDF viewing, page reordering, and native annotation workflows on Apple PDFKit.",
       },
       {
         inning: "Inning 2",
         title: "True Redaction & CryptoKit",
-        detail: "Built destructive redaction rasterization paired with Vision OCR indexing and CryptoKit document hashing.",
+        detail:
+          "Built destructive redaction rasterization paired with Vision OCR indexing and CryptoKit document hashing.",
       },
       {
         inning: "Inning 3",
         title: "Verification & Release Queue",
-        detail: "Locked 12/12 automated tests and prepared notarization packaging for public macOS DMG launch.",
+        detail:
+          "Locked 12/12 automated tests and prepared notarization packaging for public macOS DMG launch.",
       },
     ],
     seoGeoChecks: buildNativeMacOsChecks("BrickPDF v1.0", "12/12"),
@@ -591,7 +618,114 @@ export const SERIES_1_CARDS: TradingCard[] = [
       soloFounder: true,
       openToSeedOrAcquisition: true,
       availabilityLabel: "Open to Acquisition / Licensing",
-      capitalEfficiencyNote: "Zero-burn native Swift + CryptoKit utility with 12/12 passing tests.",
+      capitalEfficiencyNote:
+        "Zero-burn native Swift + CryptoKit utility with 12/12 passing tests.",
+    },
+  },
+  {
+    cardNumber: "005",
+    slug: "buntless",
+    name: "Buntless",
+    subtitle: "The Commissioner's Meta Card — Verified Builder Ranking League",
+    tagline:
+      "Vintage-ballpark verified startup and builder league with flippable 5-Tool collector cards, 30-check SEO/GEO grading, and 48-hour Derbies.",
+    liveUrl: "https://buntless.com",
+    platformType: "Web App",
+    builder: "David Alsbury",
+    builderSlug: "david-alsbury",
+    builderHandle: "@davidalsbury",
+    studio: "Yellow Brick Foundry",
+    archetype: "Two-Way Soloist",
+    category: "Consumer & Creator",
+    division: "Consumer and Creator",
+    conference: "South",
+    hometown: "McKinney, TX",
+    stageMilestone: "verified_build",
+    farmTier: "Single-A",
+    season: "Inaugural Season 2026",
+    series: "Series 1 Founding",
+    cardMonogram: "BTL",
+    grades: {
+      ship: 94,
+      marketFit: 86,
+      reach: 100,
+      stage: 92,
+      efficiency: 99,
+      overall: 94,
+    },
+    telemetry: {
+      teamSize: 1,
+      daysToShip: 1,
+      hoursLogged: 8,
+      burnUsd: 13.19,
+      burnDisplay: "$13.19",
+      testsSummary: "22/22 passing",
+      seoScore: 100,
+      geoScore: 100,
+      verifiedDate: "2026-11-28",
+    },
+    lockerBag: ["Next.js 16", "Vercel", "Beebopaloola API", "Gemini"],
+    evaluatorSummary:
+      "The Commissioner's Meta Card — Buntless grades itself on the exact same Box Score as every entrant. Shipped solo on buntless.com for $13.19 domain spend with 30/30 live SEO & GEO checks (100/100) and 22/22 automated tests passing.",
+    strengths: [
+      "Verified 100/100 SEO and 100/100 GEO (30/30 pass, 0 warn, 0 fail) on https://buntless.com via Beebopaloola.",
+      "99 Efficiency grade — full multi-route Next.js 16 ballpark shipped on Day 1 for $13.19 total spend.",
+      "22/22 automated Vitest checks enforce 5-Tool scoring, Farm System tiers, daylight palette, and IP guardrails.",
+    ],
+    watchItems: [
+      "Day-one ballpark; needs its first 25 external builders and Derby #1 sponsor.",
+      "Held honestly in Single-A until external builder roster volume and live Derby #1 submissions prove network density.",
+    ],
+    bearCase:
+      "Day-one ballpark; needs its first 25 external builders and Derby #1 sponsor.",
+    playbook: [
+      {
+        inning: "Inning 1",
+        title: "Build the Daylight Ballpark Chassis",
+        detail:
+          "Engineered Next.js 16 flippable 3D trading cards, 5-tier Farm System borders, and 100/100 GEO discovery (/llms.txt, WebMCP, Accept: text/markdown).",
+      },
+      {
+        inning: "Inning 2",
+        title: "Wire Live 30-Check Grading & Community",
+        detail:
+          "Connected server-side Beebopaloola /api/grade-site scanning, The Bleachers reactions, Called Your Shot Pick Em, and /sponsors booking.",
+      },
+      {
+        inning: "Inning 3",
+        title: "Open Bird Dogs, Coaches & Owner's Box",
+        detail:
+          "Launched Player Career rollups, Bird Dog nominations, Coaching Staff recruitment, and live Franchise Pennant Standings on buntless.com.",
+      },
+    ],
+    seoGeoChecks: build30ChecksForWebCard(
+      "buntless.com",
+      "Buntless",
+      "Organization, WebSite, WebApplication, ItemList",
+      "31.8 KB"
+    ),
+    bleachers: {
+      reactions: { moonshot: 18, heat: 21, gold_glove: 24, error: 2 },
+      comments: [
+        {
+          id: "bl-005-official",
+          cardSlug: "buntless",
+          author: "League Desk",
+          handle: "@buntlessdesk",
+          reaction: "moonshot",
+          body: "Card #005 is the Commissioner's Meta Card: 100/100 SEO & GEO at $13.19 burn, held in Single-A until 25 external builders join Series 1.",
+          createdAt: "2026-11-28T14:35:00Z",
+          isOfficialNote: true,
+        },
+      ],
+    },
+    frontOffice: {
+      twoWayBuilder: true,
+      soloFounder: true,
+      openToSeedOrAcquisition: true,
+      availabilityLabel: "Open to Derby #1 Sponsor / Seed",
+      capitalEfficiencyNote:
+        "Commissioner's Meta Card shipped live on buntless.com at $13.19 burn with 100/100 SEO & GEO.",
     },
   },
 ];
@@ -599,6 +733,110 @@ export const SERIES_1_CARDS: TradingCard[] = [
 export function getCardBySlug(slug: string): TradingCard | undefined {
   return SERIES_1_CARDS.find((card) => card.slug === slug);
 }
+
+export const INITIAL_BIRD_DOG_STANDINGS: BirdDogStanding[] = [
+  {
+    rank: 1,
+    handle: "@buntless_ai_birddog",
+    name: "Autonomous Bird Dog #01",
+    type: "Autonomous AI Bird Dog",
+    nominations: 5,
+    verifiedHits: 5,
+    hitRatePct: 100,
+    notableFind: "Beebopaloola (#001)",
+    notableSlug: "beebopaloola",
+  },
+  {
+    rank: 2,
+    handle: "@davidalsbury",
+    name: "David Alsbury",
+    type: "Human Bird Dog",
+    nominations: 5,
+    verifiedHits: 5,
+    hitRatePct: 100,
+    notableFind: "Buntless (#005)",
+    notableSlug: "buntless",
+  },
+];
+
+export const COACHING_ROLES: Array<{
+  role: CoachingRole;
+  focus: string;
+  tagline: string;
+  responsibilities: string[];
+}> = [
+  {
+    role: "Hitting Coach",
+    focus: "Market Fit & Offer",
+    tagline:
+      "Sharpens ICP clarity, pricing power, landing-page hooks, and first paid conversion wedges.",
+    responsibilities: [
+      "Audit Market Fit Bear Cases and refine value propositions before public launch.",
+      "Help Double-A builds close their first verified paid customers to earn Triple-A Gold Foil.",
+      "Review onboarding friction and offer positioning during weekly office hours.",
+    ],
+  },
+  {
+    role: "Pitching Coach",
+    focus: "Engineering & Security",
+    tagline:
+      "Hardens architecture, automated test suites, RLS/auth boundaries, CSP/HSTS headers, and native signing.",
+    responsibilities: [
+      "Lift Ship and Stage grades through automated test coverage and clean production telemetry.",
+      "Guide macOS builders through Apple Developer ID notarization and reproducible builds.",
+      "Spot security regressions before Derby #1 production lock.",
+    ],
+  },
+  {
+    role: "Third Base Coach",
+    focus: "GTM, Video & GEO",
+    tagline:
+      "Waves builders home on 30-check SEO & GEO discovery, /llms.txt architecture, launch demos, and distribution.",
+    responsibilities: [
+      "Push web builds to 100/100 Reach on Beebopaloola's 30-check scanner.",
+      "Direct short-form product video demos and shareable Collector Card launches.",
+      "Build durable organic and AI-answer-engine citations without ad burn.",
+    ],
+  },
+  {
+    role: "Bench Coach",
+    focus: "Fundraising & Exits",
+    tagline:
+      "Advises soloists and studio teams on seed terms, strategic partnerships, licensing, and clean acquisitions.",
+    responsibilities: [
+      "Prepares high-WAR builders for Owner's Box and Front Office introductions.",
+      "Structures capital-efficient seed rounds, revenue-share grants, or micro-acquisitions.",
+      "Protects founder leverage by grounding every conversation in verified Box Scores.",
+    ],
+  },
+];
+
+export const BALLPARK_AGENT_CREW = [
+  {
+    name: "The Umpire Agent",
+    role: "Deterministic Verification & Rules Enforcement",
+    summary:
+      "Calls balls and strikes strictly from live evidence — executing Beebopaloola 30-check SEO/GEO audits, verifying test counts, enforcing Farm System promotion gates, and blocking unverified hype.",
+  },
+  {
+    name: "The Booth Announcer Agent",
+    role: "Play-by-Play Dossiers & Honest Bear Cases",
+    summary:
+      "Writes crisp card recaps, Derby #1 play-by-play highlights, and mandatory unfiltered Bear Case watch items so every collector card tells the whole story.",
+  },
+  {
+    name: "The Front Office Agent",
+    role: "Moneyball Analytics, Career WAR & Stack Lift",
+    summary:
+      "Computes Career Build WAR, auto-derived Player Archetype badges, Locker Room dev-tool averages, and live Franchise Pennant Standings directly from verified cards.",
+  },
+  {
+    name: "The GM Agent",
+    role: "Autonomous Bird Dogs, Draft Routing & Matchmaking",
+    summary:
+      "Coordinates Autonomous AI Bird Dogs drafting Unclaimed Rookie Cards, pairs builders with Coaching Staff, and routes high-signal introductions into The Owner's Box.",
+  },
+];
 
 export const DERBY_RULES = [
   {
@@ -687,7 +925,7 @@ export const SPONSOR_PACKAGES: SponsorPackage[] = [
     priceLabel: "$2,500 / quarter",
     slotsLabel: "4 Open Wall Plaques",
     tagline:
-      "Classic hand-painted vintage signage right on the Outfield Wall where builders, scouts, and founders check daily standings.",
+      "Classic hand-painted vintage signage right on the Outfield Wall where builders, Bird Dogs, and founders check daily standings.",
     deliverables: [
       "Permanent daylight painted plaque on the Homepage Outfield Wall alongside Yellow Brick Foundry & Beebopaloola",
       "Clean editorial link with zero tracking pixels or noisy ad scripts",
@@ -707,7 +945,7 @@ export const SPONSOR_PACKAGES: SponsorPackage[] = [
     deliverables: [
       "Title lockup on the mechanical Outfield Scoreboard strip and /derby Arena",
       "Custom Best-Built-With award inside The Slugfest and Called Your Shot Pick Em badge credit",
-      "Pre-demo-day Front Office scouting brief on top 90+ Overall entrants",
+      "Pre-demo-day Front Office brief on top 90+ Overall entrants",
     ],
   },
   {
