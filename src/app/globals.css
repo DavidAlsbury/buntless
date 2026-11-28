@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #FAF6EE;
+  --color-cream-deep: #F2EBDC;
+  --color-chalk: #FFFFFF;
+  --color-fenway: #1F4E3D;
+  --color-fenway-dark: #163A2D;
+  --color-fenway-soft: #2A644F;
+  --color-stitch: #C63D2F;
+  --color-stitch-dark: #A53024;
+  --color-ink: #1C2421;
+  --color-ink-muted: #4E5B55;
+  --color-ink-soft: #6C7872;
+  --color-gold: #C9A24B;
+  --color-gold-light: #E2C374;
+  --color-gold-dark: #9B7727;
+  --color-cardstock-line: #DED4C0;
+  --color-cardstock-strong: #C9BCA3;
+
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+  background-color: #FAF6EE;
+  color: #1C2421;
+}
+
+html,
+body {
+  background-color: #FAF6EE;
+  color: #1C2421;
+  font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Subtle daylight vintage cardstock linen pattern */
+.bg-cardstock {
+  background-color: #FAF6EE;
+  background-image:
+    radial-gradient(rgba(31, 78, 61, 0.04) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(250, 246, 238, 0) 320px);
+  background-size: 20px 20px, 100% 100%;
+}
+
+/* Brushed gold foil finish for 90+ and official seals */
+.gold-foil-seal {
+  background: linear-gradient(
+    135deg,
+    #B08831 0%,
+    #E6C97A 32%,
+    #C9A24B 58%,
+    #EAD18A 82%,
+    #9C7725 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    0 4px 12px rgba(28, 36, 33, 0.16);
+}
+
+/* Baseball-stitch red dashed rule */
+.stitch-divider {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #C63D2F 0px,
+    #C63D2F 8px,
+    transparent 8px,
+    transparent 15px
+  );
+  height: 2px;
+}
+
+/* Vintage scoreboard recessed mechanical plate */
+.scoreboard-plate {
+  background: linear-gradient(180deg, #1F4E3D 0%, #173C2F 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.scoreboard-digit {
+  background: linear-gradient(180deg, #15211D 0%, #1C2421 49%, #121A17 51%, #1C2421 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* 3D Flippable Collector Card Mechanics */
+.card-scene {
+  perspective: 1400px;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-face-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner {
+    transition: transform 0.15s ease-out;
+  }
+}

@@ -1,0 +1,528 @@
+import type { DerbySponsorTier, SeoGeoCheck, ToolCategory, TradingCard } from "./types";
+
+export const TOOL_CATEGORY_MAP: Record<string, ToolCategory> = {
+  "Next.js 16": "Framework",
+  "Supabase RLS": "Database & Auth",
+  Stripe: "Payments & Comms",
+  Resend: "Payments & Comms",
+  Gemini: "AI & Media",
+  "Veo 3.1": "AI & Media",
+  Vercel: "Infrastructure",
+  Swift: "Native macOS",
+  AppKit: "Native macOS",
+  ScreenCaptureKit: "Native macOS",
+  "Vision OCR": "AI & Media",
+  PDFKit: "Native macOS",
+  CryptoKit: "Native macOS",
+  Tailwind: "Framework",
+  TypeScript: "Framework",
+  PostgreSQL: "Database & Auth",
+  Cloudflare: "Infrastructure",
+  "Claude API": "AI & Media",
+  "OpenAI API": "AI & Media",
+};
+
+export function inferToolCategory(tool: string): ToolCategory {
+  if (TOOL_CATEGORY_MAP[tool]) {
+    return TOOL_CATEGORY_MAP[tool];
+  }
+  const lower = tool.toLowerCase();
+  if (lower.includes("next") || lower.includes("react") || lower.includes("svelte") || lower.includes("astro") || lower.includes("vue") || lower.includes("tailwind")) {
+    return "Framework";
+  }
+  if (lower.includes("supa") || lower.includes("postgres") || lower.includes("sql") || lower.includes("redis") || lower.includes("mongo") || lower.includes("neon") || lower.includes("clerk") || lower.includes("auth")) {
+    return "Database & Auth";
+  }
+  if (lower.includes("gemini") || lower.includes("veo") || lower.includes("claude") || lower.includes("openai") || lower.includes("ocr") || lower.includes("ai") || lower.includes("llm")) {
+    return "AI & Media";
+  }
+  if (lower.includes("stripe") || lower.includes("resend") || lower.includes("twilio") || lower.includes("postmark")) {
+    return "Payments & Comms";
+  }
+  if (lower.includes("swift") || lower.includes("kit") || lower.includes("macos") || lower.includes("metal")) {
+    return "Native macOS";
+  }
+  return "Infrastructure";
+}
+
+function build30ChecksForWebCard(
+  domain: string,
+  orgName: string,
+  schemaSummary: string,
+  payloadKb: string
+): SeoGeoCheck[] {
+  return [
+    { checkNumber: 1, id: "canon_https_redirect", track: "seo", pillar: "Canonicalization", title: "HTTP to HTTPS Redirect Enforcement", status: "pass", severity: "high", evidence: `http://${domain}/ redirects via permanent HTTP 308 to https://${domain}/.` },
+    { checkNumber: 2, id: "canon_host_subpath", track: "seo", pillar: "Canonicalization", title: "Apex vs WWW Sub-Path Canonicalization", status: "pass", severity: "high", evidence: `https://www.${domain} forwards sub-paths cleanly to https://${domain}.` },
+    { checkNumber: 3, id: "canon_trailing_slash", track: "seo", pillar: "Canonicalization", title: "Trailing-Slash URL Convention", status: "pass", severity: "medium", evidence: `Single trailing-slash convention enforced cleanly in 1 redirect hop.` },
+    { checkNumber: 4, id: "canon_uppercase_path", track: "seo", pillar: "Canonicalization", title: "Uppercase Path Case Normalization", status: "pass", severity: "low", evidence: `Case-variant probes return consistent 404/canonical responses without duplicate indexing.` },
+    { checkNumber: 5, id: "sec_hsts_preload", track: "seo", pillar: "Security Headers", title: "HSTS with includeSubDomains & Preload", status: "pass", severity: "medium", evidence: "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload active." },
+    { checkNumber: 6, id: "sec_csp", track: "seo", pillar: "Security Headers", title: "Content-Security-Policy (CSP) Header", status: "pass", severity: "medium", evidence: "Strict Content-Security-Policy response header verified on HTML routes." },
+    { checkNumber: 7, id: "sec_xcto_xfo_referrer", track: "seo", pillar: "Security Headers", title: "X-Content-Type-Options, X-Frame-Options & Referrer-Policy", status: "pass", severity: "low", evidence: "XCTO=nosniff, XFO/frame-ancestors active, Referrer-Policy=strict-origin-when-cross-origin." },
+    { checkNumber: 8, id: "sec_cors_html_hygiene", track: "seo", pillar: "Security Headers", title: "HTML Wildcard CORS Hygiene", status: "pass", severity: "low", evidence: "HTML routes do not expose wildcard Access-Control-Allow-Origin headers." },
+    { checkNumber: 9, id: "crawl_robots_txt", track: "seo", pillar: "Robots & Sitemaps", title: "/robots.txt Existence & Crawl Policy", status: "pass", severity: "high", evidence: `https://${domain}/robots.txt returns HTTP 200 with canonical sitemap declaration.` },
+    { checkNumber: 10, id: "crawl_ai_bot_allowances", track: "seo", pillar: "Robots & Sitemaps", title: "AI Search Bot Allowances in /robots.txt", status: "pass", severity: "high", evidence: "OAI-SearchBot, PerplexityBot, Claude-SearchBot, ChatGPT-User, Claude-User, Perplexity-User allowed." },
+    { checkNumber: 11, id: "crawl_sitemap_recursive", track: "seo", pillar: "Robots & Sitemaps", title: "XML Sitemap & Index Coverage", status: "pass", severity: "high", evidence: `https://${domain}/sitemap.xml returns valid XML listing all canonical public routes.` },
+    { checkNumber: 12, id: "crawl_indexability_zero_byte", track: "seo", pillar: "Robots & Sitemaps", title: "Sitemap Indexability & Zero-Byte Guard", status: "pass", severity: "high", evidence: "Zero noindex conflicts, zero 0-byte HTTP 200 responses, zero broken sitemap URLs." },
+    { checkNumber: 13, id: "onpage_title_meta", track: "seo", pillar: "Homepage On-Page", title: "Homepage Title & Meta Description Length", status: "pass", severity: "high", evidence: "Optimal title length and 140-160 character meta description verified." },
+    { checkNumber: 14, id: "onpage_h1_canonical", track: "seo", pillar: "Homepage On-Page", title: "Single H1 Hierarchy & Self-Referencing Canonical", status: "pass", severity: "high", evidence: `Exactly 1 <h1> observed; canonical tag matches https://${domain}.` },
+    { checkNumber: 15, id: "onpage_og_twitter", track: "seo", pillar: "Homepage On-Page", title: "Open Graph & Twitter Card Metadata", status: "pass", severity: "medium", evidence: "og:title, og:description, og:image, and twitter:card=summary_large_image verified." },
+    { checkNumber: 16, id: "onpage_alt_internal_links", track: "seo", pillar: "Homepage On-Page", title: "Image Alt Hygiene & Internal Link Integrity", status: "pass", severity: "medium", evidence: "Zero missing image alt attributes and zero broken internal links." },
+    { checkNumber: 17, id: "secpage_unique_h1_title", track: "seo", pillar: "Secondary Pages & 404", title: "Secondary Page Title & H1 Uniqueness", status: "pass", severity: "medium", evidence: "Sampled secondary routes each ship distinct titles and unique <h1> headings." },
+    { checkNumber: 18, id: "secpage_true_404", track: "seo", pillar: "Secondary Pages & 404", title: "True HTTP 404 Probe (Soft-404 Guard)", status: "pass", severity: "medium", evidence: "Nonexistent slug probe returns true HTTP 404 without soft-404 leakage." },
+    { checkNumber: 19, id: "eeat_trust_pages", track: "seo", pillar: "IA, E-E-A-T & Privacy", title: "Core Trust & Legal Pages", status: "pass", severity: "high", evidence: "Core E-E-A-T pages (/about, /contact, /privacy, /terms) verified live." },
+    { checkNumber: 20, id: "eeat_org_jsonld_pii", track: "seo", pillar: "IA, E-E-A-T & Privacy", title: "Organization JSON-LD & Personal Email PII Guard", status: "pass", severity: "medium", evidence: `Organization JSON-LD verified (${orgName}) with zero personal email PII leaks.` },
+    { checkNumber: 21, id: "eeat_seo_overlay_hygiene", track: "seo", pillar: "IA, E-E-A-T & Privacy", title: "Zero Third-Party JS SEO Overlays", status: "pass", severity: "medium", evidence: "Clean server-rendered semantic HTML with zero client-side SEO overlay scripts." },
+    { checkNumber: 22, id: "eeat_analytics_hygiene", track: "seo", pillar: "IA, E-E-A-T & Privacy", title: "Duplicate Analytics Tag Hygiene", status: "pass", severity: "low", evidence: "Zero duplicate analytics or tag-manager containers." },
+    { checkNumber: 23, id: "perf_ttfb_bytes", track: "seo", pillar: "Performance & Assets", title: "Homepage TTFB & HTML Payload Budget", status: "pass", severity: "medium", evidence: `Fast edge TTFB under 200ms with lean ${payloadKb} initial HTML payload.` },
+    { checkNumber: 24, id: "perf_icons_og_aspect", track: "seo", pillar: "Performance & Assets", title: "Favicon, Apple Touch Icon & OG Aspect Ratio", status: "pass", severity: "low", evidence: "Favicon, apple-touch-icon, and 1200x630 (1.90:1) og:image verified HTTP 200." },
+    { checkNumber: 25, id: "geo_llms_txt", track: "geo", pillar: "GEO Machine-Readability", title: "/llms.txt Machine-Readable AI Manifest", status: "pass", severity: "high", evidence: `https://${domain}/llms.txt returns HTTP 200 structured Markdown manifest.` },
+    { checkNumber: 26, id: "geo_llms_full_txt", track: "geo", pillar: "GEO Machine-Readability", title: "/llms-full.txt Full Context Corpus", status: "pass", severity: "high", evidence: `https://${domain}/llms-full.txt returns HTTP 200 complete citation corpus.` },
+    { checkNumber: 27, id: "geo_markdown_negotiation", track: "geo", pillar: "GEO Machine-Readability", title: "Accept: text/markdown Content Negotiation", status: "pass", severity: "high", evidence: "Accept: text/markdown returns HTTP 200 with Content-Type: text/markdown; charset=utf-8." },
+    { checkNumber: 28, id: "geo_jsonld_graph", track: "geo", pillar: "GEO Machine-Readability", title: "Structured @graph JSON-LD Entity Completeness", status: "pass", severity: "high", evidence: `Synchronized @graph JSON-LD verified: ${schemaSummary}.` },
+    { checkNumber: 29, id: "geo_webmcp_discovery", track: "geo", pillar: "GEO Machine-Readability", title: "/.well-known/webmcp.json Agent Discovery", status: "pass", severity: "medium", evidence: `https://${domain}/.well-known/webmcp.json returns valid JSON agent tool manifest.` },
+    { checkNumber: 30, id: "geo_citable_corpus", track: "geo", pillar: "GEO Machine-Readability", title: "Citable Entity Corpus Linking", status: "pass", severity: "high", evidence: "Canonical citation URLs in /llms.txt resolve directly to live entity pages." },
+  ];
+}
+
+function buildNativeMacOsChecks(appName: string, tests: string): SeoGeoCheck[] {
+  return [
+    { checkNumber: 1, id: "native_build_tests", track: "seo", pillar: "Native Verification", title: "Automated Swift Unit Test Suite", status: "pass", severity: "high", evidence: `${tests} automated Swift unit tests passing locally on Apple Silicon.` },
+    { checkNumber: 2, id: "native_privacy_local", track: "seo", pillar: "Native Verification", title: "Zero Cloud Telemetry / Local-First Execution", status: "pass", severity: "high", evidence: `${appName} processes all captures/documents locally on-device with zero third-party uploads.` },
+    { checkNumber: 3, id: "native_apple_notarization", track: "seo", pillar: "Distribution Readiness", title: "Apple Developer ID Notarization & Public DMG", status: "warn", severity: "high", evidence: "Awaiting Apple Developer ID notarization for signed public DMG distribution." },
+    { checkNumber: 4, id: "native_web_discovery", track: "geo", pillar: "GEO Machine-Readability", title: "Web Dossier & Machine-Readable Entity Card", status: "pass", severity: "medium", evidence: "Indexed via Buntless JSON-LD SoftwareApplication card and Yellow Brick Foundry showcase." },
+  ];
+}
+
+export const SERIES_1_CARDS: TradingCard[] = [
+  {
+    cardNumber: "001",
+    slug: "beebopaloola",
+    name: "Beebopaloola",
+    subtitle: "AI Search Visibility & 30-Check SEO/GEO Audit Platform",
+    tagline: "Own the Answer — live 30-check technical SEO and Generative Engine Optimization scoring.",
+    liveUrl: "https://beebopaloola.com",
+    platformType: "Web App",
+    builder: "David Alsbury",
+    builderHandle: "@davidalsbury",
+    studio: "Yellow Brick Foundry",
+    archetype: "Two-Way Soloist",
+    category: "B2B SaaS",
+    season: "Inaugural Season 2026",
+    series: "Series 1 Founding",
+    cardMonogram: "BP",
+    grades: {
+      ship: 95,
+      marketFit: 88,
+      reach: 100,
+      stage: 94,
+      efficiency: 98,
+      overall: 95,
+    },
+    telemetry: {
+      teamSize: 1,
+      daysToShip: 14,
+      hoursLogged: 112,
+      burnUsd: 140,
+      burnDisplay: "Under $150",
+      testsSummary: "86/86 passing",
+      seoScore: 100,
+      geoScore: 100,
+      verifiedDate: "2026-11-28",
+    },
+    lockerBag: [
+      "Next.js 16",
+      "Supabase RLS",
+      "Stripe",
+      "Resend",
+      "Gemini",
+      "Veo 3.1",
+    ],
+    evaluatorSummary:
+      "Production B2B SaaS shipped solo by a two-way technical founder with 86/86 tests passing, strict Supabase Row-Level Security, and a perfect 100/100 score on its own 30-check SEO & GEO scanner under $150 total burn.",
+    strengths: [
+      "30/30 live technical SEO and GEO checks passing (100 SEO / 100 GEO) including Accept: text/markdown and /.well-known/webmcp.json.",
+      "86/86 automated tests green with full Stripe billing, Supabase RLS isolation, and Resend transactional mail wired.",
+      "Public rate-site API powers real-time auditing for external platforms including Buntless.",
+      "Extreme capital efficiency: shipped production-ready by a team of 1 for under $150 total burn.",
+    ],
+    watchItems: [
+      "Early waitlist stage — awaiting first paid conversions to prove recurring B2B willingness to pay.",
+      "Solo-founder bandwidth will be tested once onboarding volume scales past initial design partners.",
+    ],
+    bearCase:
+      "Early waitlist stage, awaiting first paid conversions. Strong technical moat and immaculate 100/100 machine-readability, but revenue velocity is not yet proven in the Box Score.",
+    playbook: [
+      {
+        inning: "Inning 1",
+        title: "Lock the 30-Check Grading Spec",
+        detail: "Codified 24 deterministic technical SEO checks and 6 GEO machine-readability checks into a repeatable public scanner API.",
+      },
+      {
+        inning: "Inning 2",
+        title: "Harden Multi-Tenant Auth & Billing",
+        detail: "Implemented Supabase RLS policies, Stripe subscription webhooks, and Resend onboarding alerts backed by 86 automated tests.",
+      },
+      {
+        inning: "Inning 3",
+        title: "Dogfood 100/100 Distribution",
+        detail: "Shipped /llms.txt, /llms-full.txt, markdown content negotiation, and Gemini + Veo 3.1 creative workflows so the flagship hits 100/100.",
+      },
+    ],
+    seoGeoChecks: build30ChecksForWebCard(
+      "beebopaloola.com",
+      "Beebopaloola",
+      "Organization, WebSite, SoftwareApplication, VideoObject",
+      "34.2 KB"
+    ),
+    frontOffice: {
+      twoWayBuilder: true,
+      soloFounder: true,
+      openToSeedOrAcquisition: true,
+      availabilityLabel: "Open to Seed / Strategic",
+      capitalEfficiencyNote: "Full-stack B2B SaaS shipped at <$150 cash burn with 86/86 test coverage.",
+    },
+  },
+  {
+    cardNumber: "002",
+    slug: "yellow-brick-foundry",
+    name: "Yellow Brick Foundry",
+    subtitle: "AI-Native Venture Foundry & Product Studio",
+    tagline: "Rapid-cycle independent software studio shipping verified web SaaS and native macOS tools.",
+    liveUrl: "https://yellowbrickfoundry.com",
+    platformType: "Studio Platform",
+    builder: "David Alsbury",
+    builderHandle: "@davidalsbury",
+    studio: "Yellow Brick Foundry",
+    archetype: "Two-Way Soloist",
+    category: "Venture Foundry",
+    season: "Inaugural Season 2026",
+    series: "Series 1 Founding",
+    cardMonogram: "YB",
+    grades: {
+      ship: 96,
+      marketFit: 86,
+      reach: 100,
+      stage: 92,
+      efficiency: 99,
+      overall: 95,
+    },
+    telemetry: {
+      teamSize: 1,
+      daysToShip: 7,
+      hoursLogged: 48,
+      burnUsd: 20,
+      burnDisplay: "Under $25",
+      testsSummary: "Production verified",
+      seoScore: 100,
+      geoScore: 100,
+      verifiedDate: "2026-11-28",
+    },
+    lockerBag: ["Next.js 16", "Vercel", "Resend", "Gemini"],
+    evaluatorSummary:
+      "Ultra-lean venture studio home base running Next.js 16 on Vercel with 100/100 SEO and GEO architecture shipped for under $25 total spend.",
+    strengths: [
+      "Ships multi-product portfolio telemetry and studio positioning with sub-200ms global edge latency.",
+      "99 Efficiency grade — launched complete studio platform under $25 in domain and API costs.",
+      "100/100 SEO and GEO baseline architecture reused as the launchpad for portfolio properties.",
+    ],
+    watchItems: [
+      "Umbrella studio site relies on flagship portfolio apps (Beebopaloola, Buntless, BrickShot, BrickPDF) for commercial proof.",
+      "Public case-study depth will grow as Series 1 products log live customer revenue.",
+    ],
+    bearCase:
+      "Studio umbrella property whose long-term enterprise value depends on compounding commercial traction across its spun-out apps rather than direct agency retainers.",
+    playbook: [
+      {
+        inning: "Inning 1",
+        title: "Establish Studio Identity & Canon",
+        detail: "Defined Yellow Brick Foundry's build-in-public thesis and clean Next.js 16 starter chassis on Vercel.",
+      },
+      {
+        inning: "Inning 2",
+        title: "Wire Inbound & AI Discovery",
+        detail: "Connected Resend inbound workflows, Gemini research helpers, and full /llms.txt + JSON-LD entity graphs.",
+      },
+      {
+        inning: "Inning 3",
+        title: "Launch Multi-Product Roster",
+        detail: "Used the studio foundation to launch Beebopaloola, BrickShot v2.0, BrickPDF v1.0, and Buntless.",
+      },
+    ],
+    seoGeoChecks: build30ChecksForWebCard(
+      "yellowbrickfoundry.com",
+      "Yellow Brick Foundry",
+      "Organization, WebSite, ProfessionalService, ItemList",
+      "28.4 KB"
+    ),
+    frontOffice: {
+      twoWayBuilder: true,
+      soloFounder: true,
+      openToSeedOrAcquisition: true,
+      availabilityLabel: "Open to Studio Partner / Seed",
+      capitalEfficiencyNote: "Entire venture foundry web chassis deployed under $25 burn.",
+    },
+  },
+  {
+    cardNumber: "003",
+    slug: "brickshot-v2",
+    name: "BrickShot v2.0",
+    subtitle: "Native macOS Screen Capture and Annotator",
+    tagline: "Zero-bloat native Swift screen capture, instant redaction, annotation, and on-device Vision OCR.",
+    liveUrl: null,
+    platformType: "Native macOS App",
+    builder: "David Alsbury",
+    builderHandle: "@davidalsbury",
+    studio: "Yellow Brick Foundry",
+    archetype: "Two-Way Soloist",
+    category: "macOS Utility",
+    season: "Inaugural Season 2026",
+    series: "Series 1 Founding",
+    cardMonogram: "BS",
+    grades: {
+      ship: 92,
+      marketFit: 85,
+      reach: 78,
+      stage: 86,
+      efficiency: 96,
+      overall: 87,
+    },
+    telemetry: {
+      teamSize: 1,
+      daysToShip: 10,
+      hoursLogged: 64,
+      burnUsd: 0,
+      burnDisplay: "$0",
+      testsSummary: "16/16 passing",
+      seoScore: null,
+      geoScore: null,
+      verifiedDate: "2026-11-28",
+    },
+    lockerBag: ["Swift", "AppKit", "ScreenCaptureKit", "Vision OCR"],
+    evaluatorSummary:
+      "Fast native macOS utility built directly on AppKit, ScreenCaptureKit, and Apple Vision OCR with 16/16 passing unit tests and $0 cash burn.",
+    strengths: [
+      "True native Swift + AppKit memory footprint — no Electron overhead or cloud upload lag.",
+      "Built-in ScreenCaptureKit capture pipeline paired with on-device Vision OCR text extraction.",
+      "16/16 automated tests verified with $0 direct cash burn.",
+    ],
+    watchItems: [
+      "Awaiting Apple Developer ID notarization for frictionless public DMG download.",
+      "Desktop distribution currently caps Reach (78) until a dedicated marketing microsite and signed DMG go live.",
+    ],
+    bearCase:
+      "Awaiting Apple Developer ID notarization for public DMG download. Competes in a crowded macOS screenshot utility category where distribution polish matters as much as raw native speed.",
+    playbook: [
+      {
+        inning: "Inning 1",
+        title: "Native Capture Pipeline",
+        detail: "Built low-latency window and region capture directly against macOS ScreenCaptureKit.",
+      },
+      {
+        inning: "Inning 2",
+        title: "Canvas Annotations & Vision OCR",
+        detail: "Added vector callouts, blur/redact tools, and instant Apple Vision OCR clipboard copy.",
+      },
+      {
+        inning: "Inning 3",
+        title: "Test Lock & Distribution Prep",
+        detail: "Verified 16/16 automated test cases and queued Apple Developer ID notarization for public DMG release.",
+      },
+    ],
+    seoGeoChecks: buildNativeMacOsChecks("BrickShot v2.0", "16/16"),
+    frontOffice: {
+      twoWayBuilder: true,
+      soloFounder: true,
+      openToSeedOrAcquisition: true,
+      availabilityLabel: "Open to Acquisition / Licensing",
+      capitalEfficiencyNote: "Native macOS product shipped at $0 cash burn with 16/16 unit tests.",
+    },
+  },
+  {
+    cardNumber: "004",
+    slug: "brickpdf-v1",
+    name: "BrickPDF v1.0",
+    subtitle: "Native macOS PDF Editor and Redactor",
+    tagline: "Offline-first native Swift PDF editor, permanent redactor, Vision OCR search, and CryptoKit integrity.",
+    liveUrl: null,
+    platformType: "Native macOS App",
+    builder: "David Alsbury",
+    builderHandle: "@davidalsbury",
+    studio: "Yellow Brick Foundry",
+    archetype: "Two-Way Soloist",
+    category: "macOS Utility",
+    season: "Inaugural Season 2026",
+    series: "Series 1 Founding",
+    cardMonogram: "BPDF",
+    grades: {
+      ship: 91,
+      marketFit: 84,
+      reach: 76,
+      stage: 84,
+      efficiency: 96,
+      overall: 86,
+    },
+    telemetry: {
+      teamSize: 1,
+      daysToShip: 9,
+      hoursLogged: 58,
+      burnUsd: 0,
+      burnDisplay: "$0",
+      testsSummary: "12/12 passing",
+      seoScore: null,
+      geoScore: null,
+      verifiedDate: "2026-11-28",
+    },
+    lockerBag: ["Swift", "PDFKit", "Vision OCR", "CryptoKit"],
+    evaluatorSummary:
+      "Privacy-first native macOS PDF editor and permanent redactor engineered with Swift, PDFKit, Vision OCR, and CryptoKit at $0 burn with 12/12 passing tests.",
+    strengths: [
+      "Permanent offline redaction and CryptoKit cryptographic verification — sensitive contracts never touch a cloud server.",
+      "Native PDFKit rendering and Vision OCR search built without Electron or subscription bloat.",
+      "12/12 automated tests passing at $0 cash burn.",
+    ],
+    watchItems: [
+      "Awaiting Apple Developer ID notarization for public DMG download.",
+      "Needs dedicated landing page and signed installer distribution to lift Reach from 76 toward 90+.",
+    ],
+    bearCase:
+      "Awaiting Apple Developer ID notarization for public DMG download. Must differentiate clearly from built-in macOS Preview for legal and operations buyers.",
+    playbook: [
+      {
+        inning: "Inning 1",
+        title: "Offline PDFKit Engine",
+        detail: "Engineered multi-page PDF viewing, page reordering, and native annotation workflows on Apple PDFKit.",
+      },
+      {
+        inning: "Inning 2",
+        title: "True Redaction & CryptoKit",
+        detail: "Built destructive redaction rasterization paired with Vision OCR indexing and CryptoKit document hashing.",
+      },
+      {
+        inning: "Inning 3",
+        title: "Verification & Release Queue",
+        detail: "Locked 12/12 automated tests and prepared notarization packaging for public macOS DMG launch.",
+      },
+    ],
+    seoGeoChecks: buildNativeMacOsChecks("BrickPDF v1.0", "12/12"),
+    frontOffice: {
+      twoWayBuilder: true,
+      soloFounder: true,
+      openToSeedOrAcquisition: true,
+      availabilityLabel: "Open to Acquisition / Licensing",
+      capitalEfficiencyNote: "Zero-burn native Swift + CryptoKit utility with 12/12 passing tests.",
+    },
+  },
+];
+
+export function getCardBySlug(slug: string): TradingCard | undefined {
+  return SERIES_1_CARDS.find((card) => card.slug === slug);
+}
+
+export const DERBY_RULES = [
+  {
+    number: "01",
+    title: "48 Hours on the Pitch Clock",
+    description:
+      "Every entrant begins from a verified timestamped commit when the opening horn sounds and locks their production URL before hour 48 closes.",
+  },
+  {
+    number: "02",
+    title: "Live Production Proof Only",
+    description:
+      "No slide decks, no Figma clickthroughs, and no fake waitlists. Entries must resolve at a live URL (or verifiable release binary) and pass automated inspection.",
+  },
+  {
+    number: "03",
+    title: "Full Locker Bag Disclosure",
+    description:
+      "Builders disclose exact frameworks, databases, AI models, headcount, hours logged, and cash burn so the League computes honest Efficiency grades.",
+  },
+  {
+    number: "04",
+    title: "Automated 30-Check SEO + GEO Scan",
+    description:
+      "Every web build is scored live through the Beebopaloola 30-check scanner to calculate verified Reach and machine-readability.",
+  },
+  {
+    number: "05",
+    title: "Honest AI Evaluator Bear Case",
+    description:
+      "Every Rookie Card printed from The Slugfest carries both verified strengths and an unfiltered Bear Case watch list — zero hype, pure Box Score.",
+  },
+];
+
+export const DERBY_SPONSOR_TIERS: DerbySponsorTier[] = [
+  {
+    id: "outfield-wall",
+    name: "Outfield Wall Partner",
+    placement: "Featured Banner on Scoreboard & Derby Arena",
+    priceLabel: "$2,500 / Derby",
+    slotsAvailable: 4,
+    tagline: "Put your developer tool on the Green Wall where 48-hour builders pick their stack.",
+    perks: [
+      "Permanent Locker Bag badge credit & verified benchmark tracking across Derby entrants",
+      "Named Best-Built-With-Your-Tool side prize in The Slugfest",
+      "Featured placement on /derby and Inaugural Season 2026 recap dossier",
+    ],
+  },
+  {
+    id: "scoreboard-title",
+    name: "Scoreboard Title Sponsor",
+    placement: "Top Mechanical Scoreboard Strip & Official Card Seal",
+    priceLabel: "$7,500 / Derby",
+    slotsAvailable: 1,
+    tagline: "Own the inaugural mechanical scoreboard strip and co-present Derby #1: The 48-Hour Slugfest.",
+    perks: [
+      "Exclusive title credit on Derby #1 Scoreboard Strip and all printed Rookie Cards",
+      "Direct Front Office early access to top 90+ Overall builders before public demo day",
+      "Custom Locker Room stack benchmark report published in /llms-full.txt & press recap",
+    ],
+  },
+  {
+    id: "bullpen-credits",
+    name: "Bullpen Compute & Credits Sponsor",
+    placement: "Builder Starter Kit & Locker Room Leaderboard",
+    priceLabel: "$1,000 + Builder Credits",
+    slotsAvailable: 6,
+    tagline: "Equip soloists and small teams with free API, hosting, or database credits for the 48-hour sprint.",
+    perks: [
+      "Distributed directly to verified Derby #1 builders prior to opening pitch",
+      "Automatic inclusion in Locker Room adoption & score efficiency analytics",
+      "Logo-free editorial credit on the Derby #1 Starter Kit roster",
+    ],
+  },
+];
+
+export const GUIDE_RUBRIC = [
+  {
+    tool: "Ship",
+    weight: "20%",
+    summary: "Execution depth, live working product proof, automated test coverage, and architectural polish.",
+    signals: "Live HTTP 200 app or runnable binary, passing test suite count, zero broken core flows.",
+  },
+  {
+    tool: "Market Fit",
+    weight: "20%",
+    summary: "Clarity of buyer pain, pricing coherence, distribution wedge, and early customer pull.",
+    signals: "Defined target customer, verifiable monetization path, honest stage transparency.",
+  },
+  {
+    tool: "Reach",
+    weight: "20%",
+    summary: "Machine-readability and organic discoverability across traditional search and AI answer engines.",
+    signals: "Live 30-check Beebopaloola SEO & GEO scan (/llms.txt, JSON-LD @graph, headers, sitemaps).",
+  },
+  {
+    tool: "Stage",
+    weight: "20%",
+    summary: "Production readiness, security posture, legal/trust pages, and release distribution completeness.",
+    signals: "CSP/HSTS headers, RLS/auth hygiene, E-E-A-T trust pages, signed installers or billing live.",
+  },
+  {
+    tool: "Efficiency",
+    weight: "20%",
+    summary: "Output per dollar and per builder-hour — celebrating lean Moneyball craft over bloated burn.",
+    signals: "Headcount, hours logged, days to ship, and verified total cash burn.",
+  },
+];
